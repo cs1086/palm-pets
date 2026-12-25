@@ -1,0 +1,1 @@
+function e(e){return setTimeout(()=>void e.back(),700),{leave(){}}}export{e as open};
