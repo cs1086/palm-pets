@@ -1,1 +1,0 @@
-import{open as e}from"./roam-_tRiUmxN.js";var t=(t,n)=>e(t,n,{region:`street`});export{t as open};
