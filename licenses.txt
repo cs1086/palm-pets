@@ -26,3 +26,5 @@ THE SOFTWARE.
 
 字型 Palm Round 依 SIL Open Font License 1.1 授權，全文在 assets/font/OFL.txt。
 The font Palm Round is licensed under the SIL Open Font License 1.1; see assets/font/OFL.txt.
+字型 Palm Pen、Palm Pencil 依 SIL Open Font License 1.1 授權，全文在 assets/font/OFL-hand.txt。
+The fonts Palm Pen and Palm Pencil are licensed under the SIL Open Font License 1.1; see assets/font/OFL-hand.txt.
