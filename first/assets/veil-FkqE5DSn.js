@@ -1,0 +1,1 @@
+var e=0;function t(t){let n=document.querySelector(`.veil.on`);if(!n)return;n.dataset.say=t;let r=++e,i,a=()=>{o.disconnect(),clearTimeout(i),r===e&&delete n.dataset.say},o=new MutationObserver(()=>{n.classList.contains(`on`)?i&&a():i??=setTimeout(a,700)});o.observe(n,{attributes:!0,attributeFilter:[`class`]})}export{t};
