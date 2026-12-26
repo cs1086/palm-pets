@@ -1,0 +1,1 @@
+import{Kr as e}from"./index-ByRL2kbP.js";var t=new e().makeTranslation(0,-9,0),n=class{gone=new Set;hide(e){e.lift=-.5,e.buried=!0;let{group:n,skeleton:r}=e.actor.model;n.visible=!1;let i=r.boneMatrices;for(let e=0;e<i.length;e+=16)t.toArray(i,e);this.gone.add(e)}back(){for(let e of this.gone)e.actor.model.group.visible=!0;this.gone.clear()}};export{n as t};
