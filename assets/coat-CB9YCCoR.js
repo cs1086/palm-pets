@@ -1,1 +1,0 @@
-import{qa as e,vt as t}from"./index-ByRL2kbP.js";function n(n){let{fur:r}=t(n);return e(`i`,{class:`net-coat`,"aria-hidden":`true`,style:`background:radial-gradient(circle at 50% 108%, ${r.belly} 0 26%, transparent 54%), linear-gradient(${r.back}, ${r.flank})`})}var r=e=>t(e).name;export{r as n,n as t};

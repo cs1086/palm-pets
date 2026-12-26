@@ -51,16 +51,18 @@ body { word-break: keep-all; overflow-wrap: anywhere; font: 16px/1.55 var(--roun
 #view.on { opacity: 1; }
 .still::before { content: ''; position: fixed; inset: 0; background: var(--still) 50% 48% / cover; animation: fade .3s both; }
 @keyframes fade { from { opacity: 0; } }
-.title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #fff8ec; pointer-events: none !important;
-padding: calc(var(--safe-t) + 7vh) 24px calc(var(--safe-b) + 24px);
+.title { --row: 14px; --foot: 24px; position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #fff8ec; pointer-events: none !important;
+padding: calc(var(--safe-t) + 7vh) 24px calc(var(--safe-b) + var(--foot));
 background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38 26 18 / 0) 42%, rgb(38 26 18 / 0) 52%, rgb(38 26 18 / .66) 80%, rgb(38 26 18 / .86)); transition: opacity .6s; }
 .title.off { opacity: 0; }
+.title.snug { --row: 6px; --foot: 8px; }
+@media (max-height: 760px) and (orientation: portrait) { .title { --row: 6px; --foot: 8px; } }
 .title :is(h1, .sub) { font-family: 'Palm Title', var(--round); }
 .title h1 { font-size: clamp(52px, 15vw, 84px); font-weight: 400; line-height: 1.1; letter-spacing: .1em; margin-right: -.1em; text-shadow: 0 2px 3px rgb(30 18 10 / .5), 0 10px 40px rgb(30 18 10 / .6); }
 .title .sub { margin-top: 10px; font-size: 17px; letter-spacing: .06em; text-shadow: 0 1px 2px rgb(30 18 10 / .7), 0 2px 14px rgb(30 18 10 / .6); }
-.below { width: min(360px, 100%); display: grid; gap: 14px; justify-items: center; }
-.gate { pointer-events: auto; width: min(340px, 100%); display: grid; gap: 12px; justify-items: center; min-height: 118px; align-content: end; }
-.title .rating { padding-top: 14px; border-top: 1px solid rgb(255 248 236 / .22); text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
+.below { width: min(360px, 100%); display: grid; gap: var(--row); justify-items: center; }
+.gate { pointer-events: auto; width: min(340px, 100%); display: grid; gap: min(12px, var(--row)); justify-items: center; min-height: calc(48px + var(--row) * 5); align-content: end; }
+.title .rating { padding-top: var(--row); border-top: 1px solid rgb(255 248 236 / .22); text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
 .policy { pointer-events: auto; min-height: 44px; margin: -8px 0 -14px; display: flex; align-items: center; font-size: 13px; text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
 .policy a { min-height: 44px; padding: 0 5px; display: grid; place-items: center; color: inherit; text-underline-offset: 4px; text-decoration-color: rgb(255 248 236 / .45); }
 .gate p { font-size: 14px; line-height: 1.6; text-shadow: 0 1px 3px rgb(30 18 10 / .8); text-wrap: balance; }
@@ -101,32 +103,41 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 }
 </style>
 <script>
-// 第一次來的人，程式還沒下載完就先看到牠（照片由 tools/still.mjs 拍）。認得的人養的可能不是這個顏色，不放
+// 程式還沒下載完就先看到牠：第一次來的人看我們拍好的（tools/still.mjs），養過的人看自己那一隻上次的樣子（src/app/still.ts）
 {
+  const root = document.documentElement
   let known
   try {
     known = localStorage.getItem('palm-pets:session')
   } catch {
     // 不讓存東西的瀏覽器，每次都當第一次來
   }
+  // hour 是照片幾點的光，標題要打得一樣（src/main.ts）
+  const show = (src, hour) => {
+    root.dataset.photo = hour
+    const photo = new Image()
+    photo.fetchPriority = 'high'
+    photo.src = src
+    photo.decode().then(() => {
+      if (document.querySelector('#view.on')) return
+      root.style.setProperty('--still', `url(${photo.src})`)
+      root.classList.add('still')
+    }, () => {})
+  }
   if (!known) {
     const hour = new Date().getHours()
     const day = hour > 5 && hour < 18
-    // 照片是幾點的光，標題要打得一樣（src/main.ts）
-    document.documentElement.dataset.photo = day ? 14 : 21
-    const photo = new Image()
-    photo.fetchPriority = 'high'
-    photo.src = `./still/${matchMedia('(min-aspect-ratio: 23/20)').matches ? 'wide' : 'tall'}-${day ? 'day' : 'night'}.avif`
-    photo.decode().then(() => {
-      if (document.querySelector('#view.on')) return
-      document.documentElement.style.setProperty('--still', `url(${photo.src})`)
-      document.documentElement.classList.add('still')
-    }, () => {})
-  }
+    show(`./still/${matchMedia('(min-aspect-ratio: 23/20)').matches ? 'wide' : 'tall'}-${day ? 'day' : 'night'}.avif`, day ? 14 : 21)
+  } else window.caches?.match('./still/mine', { cacheName: 'palm-still' }).then(async (r) => {
+    const { who, hour, until, ratio } = JSON.parse(decodeURIComponent(r.headers.get('x-about')))
+    // 換了人登入、太久沒來、螢幕轉了方向：寧可只看到名字
+    if (who === JSON.parse(known).id && Date.now() < until && Math.abs(innerWidth / innerHeight / ratio - 1) < 0.04) show(URL.createObjectURL(await r.blob()), hour)
+  }).catch(() => {})
 }
 </script>
-  <script type="module" crossorigin src="./assets/index-ByRL2kbP.js"></script>
+  <script type="module" crossorigin src="./assets/index-Esx9rKDF.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
+  <link rel="modulepreload" crossorigin href="./assets/font-thpAUwo5.js">
 </head>
 <body>
 <canvas id="view" aria-label="倉鼠的家"></canvas>
@@ -141,7 +152,7 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 </div>
 </div></div>
 <noscript>這個遊戲需要開啟 JavaScript。</noscript>
-<link rel="stylesheet" crossorigin href="./assets/index-pdAHdg6R.css">
-<link rel="stylesheet" crossorigin href="./assets/font-ZuqnZADv.css">
+<link rel="stylesheet" crossorigin href="./assets/font-CxCf5S1E.css">
+<link rel="stylesheet" crossorigin href="./assets/index-BX9eGYHh.css">
 </body>
 </html>

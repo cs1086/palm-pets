@@ -1,0 +1,1 @@
+import{$a as e,yt as t}from"./index-Esx9rKDF.js";function n(n){let{fur:r}=t(n);return e(`i`,{class:`net-coat`,"aria-hidden":`true`,style:`background:radial-gradient(circle at 50% 108%, ${r.belly} 0 26%, transparent 54%), linear-gradient(${r.back}, ${r.flank})`})}var r=e=>t(e).name;export{r as n,n as t};

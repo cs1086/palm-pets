@@ -1,0 +1,1 @@
+var e=document.querySelector(`.home a`);e.addEventListener(`click`,t=>{t.ctrlKey||t.metaKey||t.shiftKey||history.length>1||!document.referrer.startsWith(e.href)||(t.preventDefault(),close(),setTimeout(()=>location.href=e.href,250))});
