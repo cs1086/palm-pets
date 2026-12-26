@@ -1,0 +1,1 @@
+import{t}from"./sim-DrypumQX.js";import{D as e}from"./arts-D3r6qyyX.js";function n(e,n,r){let i=e*Math.sin(r)+n*Math.cos(r);return Math.sqrt(Math.max(0,i*i+(t-.01)**2-e*e-n*n))-i}function r(n,[r,i],a,o){let s=Math.hypot(r-a,i-o)||1,c=e*(n-1),[l,u]=[r+(r-a)/s*c,i+(i-o)/s*c],d=Math.min(1,(t-.034*n)/(Math.hypot(l,u)||1));return[l*d,u*d]}export{n,r as t};

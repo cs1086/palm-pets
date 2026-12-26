@@ -113,8 +113,13 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
     // 不讓存東西的瀏覽器，每次都當第一次來
   }
   // hour 是照片幾點的光，標題要打得一樣（src/main.ts）
-  const show = (src, hour) => {
+  const show = (src, hour, local = false) => {
+    if (document.querySelector('#view.on')) {
+      if (local) URL.revokeObjectURL(src)
+      return
+    }
     root.dataset.photo = hour
+    if (local) root.dataset.photoObject = src
     const photo = new Image()
     photo.fetchPriority = 'high'
     photo.src = src
@@ -129,15 +134,27 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
     const day = hour > 5 && hour < 18
     show(`./still/${matchMedia('(min-aspect-ratio: 23/20)').matches ? 'wide' : 'tall'}-${day ? 'day' : 'night'}.avif`, day ? 14 : 21)
   } else window.caches?.match('./still/mine', { cacheName: 'palm-still' }).then(async (r) => {
-    const { who, hour, until, ratio } = JSON.parse(decodeURIComponent(r.headers.get('x-about')))
+    if (!r) return
+    const { who, pet, hour, until, ratio } = JSON.parse(decodeURIComponent(r.headers.get('x-about')))
+    const session = JSON.parse(known)
     // 換了人登入、太久沒來、螢幕轉了方向：寧可只看到名字
-    if (who === JSON.parse(known).id && Date.now() < until && Math.abs(innerWidth / innerHeight / ratio - 1) < 0.04) show(URL.createObjectURL(await r.blob()), hour)
+    if (!who || who !== session.id || !(Date.now() < Math.min(until, session.until)) || !(Math.abs(innerWidth / innerHeight / ratio - 1) < 0.04)) return
+    // 同一個帳號也可能已經換了一隻。先讀新一格的存檔，只看現在是哪一隻；完整的存檔檢查由遊戲接手。
+    const slots = ['a', 'b'].map((slot) => localStorage.getItem(`palm-pets:${who}:save:${slot}`))
+    const sequence = (s) => s ? Number(s.slice(0, s.indexOf('.'))) : 0
+    const save = sequence(slots[0]) >= sequence(slots[1]) ? slots[0] : slots[1]
+    if (!save) return
+    const { pets, active } = JSON.parse(save.slice(save.indexOf('.', save.indexOf('.') + 1) + 1))
+    const current = pets.find((p) => p.id === active) ?? pets[0]
+    if (current?.id !== pet || current.gone !== null || current.out) return
+    const blob = await r.blob()
+    if (localStorage.getItem('palm-pets:session') === known) show(URL.createObjectURL(blob), hour, true)
   }).catch(() => {})
 }
 </script>
-  <script type="module" crossorigin src="./assets/index-Esx9rKDF.js"></script>
+  <script type="module" crossorigin src="./assets/index-CV5qhzMW.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="modulepreload" crossorigin href="./assets/font-thpAUwo5.js">
+  <link rel="modulepreload" crossorigin href="./assets/font-D55VCRPI.js">
 </head>
 <body>
 <canvas id="view" aria-label="倉鼠的家"></canvas>
@@ -152,7 +169,7 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 </div>
 </div></div>
 <noscript>這個遊戲需要開啟 JavaScript。</noscript>
-<link rel="stylesheet" crossorigin href="./assets/font-CxCf5S1E.css">
-<link rel="stylesheet" crossorigin href="./assets/index-BX9eGYHh.css">
+<link rel="stylesheet" crossorigin href="./assets/font-BMTP1bZ_.css">
+<link rel="stylesheet" crossorigin href="./assets/index-7Shbh4R1.css">
 </body>
 </html>

@@ -26,5 +26,12 @@ THE SOFTWARE.
 
 字型 Palm Round 依 SIL Open Font License 1.1 授權，全文在 assets/font/OFL.txt。
 The font Palm Round is licensed under the SIL Open Font License 1.1; see assets/font/OFL.txt.
+
 字型 Palm Pen、Palm Pencil 依 SIL Open Font License 1.1 授權，全文在 assets/font/OFL-hand.txt。
 The fonts Palm Pen and Palm Pencil are licensed under the SIL Open Font License 1.1; see assets/font/OFL-hand.txt.
+
+牆上日曆的節氣與農曆日期，依香港天文台「公曆與農曆日期對照表」（資料一線通 DATA.GOV.HK），
+資料的智慧財產權屬於香港特別行政區政府與香港天文台。
+Solar terms and lunar dates on the wall calendar follow the Gregorian-Lunar Calendar Conversion Table
+of the Hong Kong Observatory, released on DATA.GOV.HK. The Government of the Hong Kong SAR and the
+Hong Kong Observatory own the intellectual property rights in the data.
