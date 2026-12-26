@@ -1,0 +1,6 @@
+import{Di as e,Ji as t,Zr as n,li as r}from"./index-BBvz8zty.js";var i=class{mesh;tint={value:new t(0,0,0,0)};constructor(t,i=0,a=.006){this.mesh=t.add(new n(t.keep(new r(2,2)),t.keep(new e({transparent:!0,depthWrite:!1,toneMapped:!1,blending:5,blendSrc:201,blendDst:201,blendSrcAlpha:200,blendDstAlpha:201,uniforms:{uTint:this.tint,uRay:{value:i},uPull:{value:a}},vertexShader:`uniform vec4 uTint; uniform float uPull; varying vec2 vP; void main(){ vP = position.xy; vec4 at = viewMatrix*vec4(modelMatrix[3].xyz, 1.); at.xy += position.xy*uTint.w; at.xyz *= 1. - min(uPull/max(length(at.xyz), .01), .5); gl_Position = projectionMatrix*at; }`,fragmentShader:`uniform vec4 uTint; uniform float uRay; varying vec2 vP;
+        void main(){
+          float r = length(vP); if(r > 1.) discard;
+          float a = exp(-r*r*150.)*2.6 + exp(-r*6.5)*.3 + exp(-abs(vP.y)*70.)*exp(-abs(vP.x)*3.4)*uRay;
+          gl_FragColor = vec4(uTint.rgb*a*smoothstep(1., .7, r), 1.);
+        }`})))),this.mesh.frustumCulled=!1,this.mesh.renderOrder=13}put(e,t,n,r,i,a){this.mesh.visible=i>.01,this.mesh.position.set(e,t,n),this.tint.value.set(r.r*i,r.g*i,r.b*i,a)}hide(){this.mesh.visible=!1}};export{i as t};
