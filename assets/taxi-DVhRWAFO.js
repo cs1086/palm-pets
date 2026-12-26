@@ -1,0 +1,79 @@
+import{Ar as e,Br as t,Li as n,Po as r,Ur as i,_i as a,cr as o,jo as s,ko as c,rn as l}from"./index-AFGEDpoy.js";import{d as u,f,p,r as d,u as m}from"./touch-Br0C3_TM.js";var h=.835,g=-2.1,_=2.16,v=[-1.31,1.2],y=.3,b={w:1.72,l:4.46},x=0,ee=1,S=2,C=3,w=4,T=5,E=6,D=7,O=8,k=9,A=10,j=11,M=12,N=`#e2a20f`,P=new n(0,.7,0),F={door:[0,.25,1,.25],[k]:[0,0,1,.25],[A]:[0,.5,.5,.25],[j]:[.5,.5,.5,.25],[M]:[0,.75,1,.25]},I=`
+uniform sampler2D tText; uniform float uNight, uWink; uniform vec2 uScape;
+float gCoat, gMirror; vec3 gGlow;
+${u}
+float inside(vec4 e){ return min(max(max(e.x, e.y), max(e.z, e.w)), 0.) + length(max(e + .035, 0.)) - .035; }`,L=`
+  float kind = floor(vUv2.x + .5);
+  vec3 q = vAt;
+  float wide = abs(q.x);
+  gCoat = 0.; gMirror = 0.; gGlow = vec3(0.);
+  // 字在圖上的哪裡：車門上的照位置算，其他的跟著自己的貼圖座標
+  vec2 at = vec2(clamp((vUv2.x - kind)/.4, 0., 1.), vUv2.y);
+  vec2 door = vec2((q.x > 0. ? .1 - q.z : q.z + .72)/.82, (.84 - q.y)/.205);
+  bool onDoor = kind < .5 && wide > .7 && door.x > 0. && door.x < 1. && door.y > 0. && door.y < 1.;
+  vec4 cell = onDoor ? vec4(${F.door.join(`, `)}) : kind == ${k}. ? vec4(${F[k].join(`, `)}) : kind == ${A}. ? vec4(${F[A].join(`, `)}) : kind == ${j}. ? vec4(${F[j].join(`, `)}) : vec4(${F[M].join(`, `)});
+  vec2 tu = cell.xy + (onDoor ? door : at)*cell.zw;
+  vec3 ink = texture2D(tText, vec2(tu.x, 1. - tu.y)).rgb;
+  float dust = smoothstep(.62, .16, q.y)*(.35 + .65*mCloud(q*vec3(2.2, 5., 2.2))) + .05;
+  float px = fwidth(q.x) + fwidth(q.y) + fwidth(q.z);
+  if(kind < 1.5){
+    float glass = 9.;
+    if(kind > .5){
+      // 側面的窗：前後兩片，中間一根柱子，後面一小塊三角窗
+      float h = (q.y - .915)/.43;
+      float za = -1. + .64*h, zc = 1.42 - .58*h;
+      glass = min(inside(vec4(za + .085 - q.z, q.z - .165, .955 - q.y, q.y - 1.312)), inside(vec4(.245 - q.z, q.z - zc + .2, .955 - q.y, q.y - 1.312)));
+    } else {
+      float hub = length(q.zy - vec2(q.z < 0. ? ${v[0].toFixed(2)} : ${v[1].toFixed(2)}, ${y.toFixed(2)}));
+      if(wide > .6 && hub < .336) discard;
+      float seam = 9.;
+      if(wide > .7 && q.y > .25){
+        seam = min(abs(q.z + .8), abs(q.z - .205));
+        seam = min(seam, q.y > .64 ? abs(q.z - .999) : q.z < 1.2 ? abs(hub - .395) : 9.);
+        if(q.z > -.8 && q.z < .86) seam = min(seam, abs(q.y - .268));
+      } else if(q.y > .6){
+        if(q.z < -1.03) seam = abs(wide - .655);
+        if(wide < .655) seam = min(seam, abs(q.z + 1.03));
+        if(q.z > 1.5) seam = min(seam, abs(wide - .64));
+        if(wide < .64) seam = min(seam, abs(q.z - 1.5));
+      }
+      diffuseColor.rgb *= 1. - .82*(1. - smoothstep(.0024, .0034 + px, seam))*min(1., .006/max(px, .001));
+      if(onDoor) diffuseColor.rgb *= ink;
+    }
+    if(glass < 0.) kind = ${S}.;
+    else if(glass < .017) kind = ${C}.;
+    else {
+      diffuseColor.rgb = mix(diffuseColor.rgb*(.92 + .12*mNoise(q*1.7)), vec3(.27, .23, .17), dust*.62);
+      rough = .36 + dust*.5; gCoat = 1. - dust;
+    }
+  }
+  if(kind == ${S}.){
+    // 玻璃後面暗暗的，看得到椅背和頭枕的影子
+    float seat = smoothstep(.03, -.02, min(length((q.zy - vec2(-.12, 1.07))*vec2(1., .8)) - .1, length((q.zy - vec2(.78, 1.06))*vec2(1., .8)) - .11));
+    // 從側面看得到對面那扇窗外的光，椅背與頭枕是擋在中間的黑影
+    diffuseColor.rgb = mix(vec3(.02, .023, .022)*(1. + 1.4*smoothstep(1.3, .95, q.y)), mix(vec3(.028, .03, .029), vec3(.058, .064, .062), smoothstep(.95, 1.22, q.y))*(1. - .72*seat), step(.5, wide));
+    rough = .06; gMirror = .07;
+  } else if(kind == ${C}.){ diffuseColor.rgb = mix(vec3(.028), vec3(.2, .17, .13), dust*.45); rough = .62; gCoat = .35; }
+  else if(kind == ${w}.){ diffuseColor.rgb = vec3(.16); rough = .2; gMirror = .62; }
+  else if(kind == ${T}.){
+    // 大燈：一條一條的直紋，後面是亮亮的反光碗
+    diffuseColor.rgb = vec3(.34, .35, .34)*(.65 + .35*sin(q.x*420.)*min(1., .003/max(px, .0005))); rough = .1; gMirror = .22;
+    gGlow = vec3(1., .93, .78)*(1.4 + .9*sin(q.x*420.)*min(1., .003/max(px, .0005)))*uWink;
+  } else if(kind == ${E}.){
+    diffuseColor.rgb = vColor.rgb*(.75 + .25*sin(q.x*300. + q.z*300.)*min(1., .003/max(px, .0005))); rough = .14; gMirror = .06;
+    // 打招呼的時候只有橘色的方向燈會亮，煞車燈不亮
+    gGlow = diffuseColor.rgb*step(.7, vColor.r)*step(vColor.b, .1)*1.9*uWink;
+  } else if(kind == ${D}.){
+    vec2 d = q.zy - vec2(q.z < 0. ? ${v[0].toFixed(2)} : ${v[1].toFixed(2)}, ${y.toFixed(2)});
+    float r = length(d), slot = smoothstep(.35, .55, cos(atan(d.y, d.x)*10.))*smoothstep(.095, .105, r)*smoothstep(.152, .142, r);
+    diffuseColor.rgb = mix(vec3(.42, .42, .4), vec3(.03), slot)*(1. - dust*.35); rough = .34; gMirror = .3*(1. - slot);
+  } else if(kind == ${O}.){ diffuseColor.rgb = vColor.rgb*(.8 + .5*mCloud(q*9.)); rough = .92; }
+  else if(kind == ${k}. || kind == ${j}.){
+    bool text = vUv2.y > -.5;
+    vec3 c = text ? ink : vec3(1., .88, .56);
+    diffuseColor.rgb = c*(kind == ${k}. ? .82 : .3); rough = .4; gCoat = .6;
+    gGlow = kind == ${k}. ? c*c*mix(.12, .62, uNight) : ink*ink*mix(.7, 1.2, uNight);
+  } else if(kind > 9.5){ diffuseColor.rgb = ink*(1. - dust*.35); rough = .5; gCoat = .4; }`,R=`
+  vec3 seen = scape(wr)*vColor.a;
+  float fres = pow(1. - facing, 5.);
+  outgoingLight += seen*(gMirror > 0. ? gMirror + (1. - gMirror)*fres : gCoat*(.04 + .8*fres)) + gGlow;`;function z(e,t,r,i,a,o,s){let c=new n(...s).normalize(),l=[[r,0,1],[i,1,1],[a,1,0],[o,0,0]].map(([r,i,a])=>e.vertex(new n(...r),c,t+i*.4,a,`#ffffff`,1));e.tri(l[0],l[1],l[2]),e.tri(l[0],l[2],l[3])}function B(u,F,B,V={}){let H=new l,U=function(){let e=document.createElement(`canvas`);e.width=e.height=512;let n=e.getContext(`2d`),r=`"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif`;n.textAlign=`center`,n.textBaseline=`middle`,n.fillStyle=`#ffffff`,n.fillRect(0,0,512,512),n.fillStyle=`#fff1c4`,n.fillRect(0,0,512,128),n.fillStyle=`#a5130c`,n.font=`900 100px ${r}`;for(let[e,t]of[...`計程車`].entries())n.fillText(t,118+e*138,68);n.fillStyle=`#5a120c`,n.font=`800 62px ${r}`,n.fillText(`金穗車行`,256,170),n.font=`600 25px ${r}`,n.fillText(`招手就停　慢慢開`,256,222),n.fillStyle=`#efeee8`,n.fillRect(0,256,256,128),n.strokeStyle=`#b9241a`,n.lineWidth=5,n.strokeRect(8,264,240,112),n.fillStyle=`#b9241a`,n.font=`800 74px "DIN Condensed", "Arial Narrow", "Roboto Condensed", sans-serif`,n.fillText(`T0-088`,128,324),n.fillStyle=`#140605`,n.fillRect(256,256,256,128),n.fillStyle=`#ff5a38`,n.font=`900 92px ${r}`,n.fillText(`空車`,384,324),n.fillStyle=`#1b4f96`,n.fillRect(0,384,512,128),n.fillStyle=`#f4f3ee`,n.font=`800 58px ${r}`,n.fillText(`計程車`,330,422),n.fillText(`招呼站`,330,480),n.beginPath(),n.moveTo(34,470);for(let[e,t]of[[34,446],[58,438],[78,414],[138,414],[160,438],[186,446],[186,470]])n.lineTo(e,t);n.closePath(),n.fill(),n.fillRect(94,400,30,12),n.fillStyle=`#1b4f96`,n.fillRect(84,420,24,17),n.fillRect(113,420,24,17);for(let e of[70,150])n.fillStyle=`#1b4f96`,n.beginPath(),n.arc(e,470,17,0,7),n.fill(),n.fillStyle=`#f4f3ee`,n.beginPath(),n.arc(e,470,11,0,7),n.fill();let i=new o(e);return i.colorSpace=a,i.minFilter=t,i.anisotropy=4,i}(),W={value:0},G={value:0},K=p(H,{rough:.5,head:I,paint:L,late:R,uniforms:{tText:{value:U},uNight:W,uWink:G,uScape:{value:V.scape??[.12,.1]}}}),q=new i(function(e){let t=new m,i=(e,n,r,i,a=P,o=!1)=>t.sheet(e,n,i,o,[r,0],a),a=e=>(e(1),e(-1)),o=(e,t,n)=>c((n-Math.abs(e-t))/n),l=e=>(e<-1?s(.775,.9,r(-2.6,-.9,e)):e>1.36?s(.925,.9,(e-1.36)/.8):s(.9,.925,(e+1)/2.36))-.035*(1-Math.sqrt(1-o(e,g,.07)**2))-.02*(1-Math.sqrt(1-o(e,_,.05)**2)),u=e=>{let t=Math.max(o(e,g,.17),o(e,_,.15));return h-.1*(1-Math.sqrt(1-t*t))-.02*(e/2.15)**2},f=e=>{let[t,n]=[u(e),l(e)];return[[t-.07,.185,.3],[t-.016,.245,.5],[t,.37,.72],[t+.004,.574,.9],[t-.004,.592,.9],[t-.02,n-.075,1],[t-.031,n-.022,1],[t-.052,n+.002,1],[t-.1,n+.011,1],[t*.62,n+.027,1],[t*.3,n+.035,1],[0,n+.037,1]]},p=[g,-2.088,-2.065,-2.0300000000000002,-1.985,-1.9300000000000002,-1.8,-1.55,-1.31,-1.07,-.8,-.45,0,.45,.8,1,1.2,1.4,1.6,1.8,2.0100000000000002,2.06,2.1100000000000003,2.14,_];a(e=>i(11,p.length-1,x,(t,n,r)=>{let i=p[Math.round(n*(p.length-1))],[a,o,s]=f(i)[Math.round(t*11)];return r.set(a*e,o,i),[N,s]}));for(let[e,t]of[[g,-1],[_,1]])i(10,4,x,(n,r,i)=>{let[a,o]=[u(e),l(e)],c=s(-a,a,n);return i.set(c,s(.2,o+.034*(1-(c/a)**2),r),e+t*.004),[N,.55+.4*r]});for(let e of v)a(r=>{i(14,1,O,(t,n,i)=>{let a=s(-.12,Math.PI+.12,t);return i.set(r*s(u(e)-.007,.5,n),y+Math.sin(a)*.342,e+Math.cos(a)*.342),[`#0c0b0a`,.12]},new n(r*.7,9,e)),i(14,1,O,(t,n,i)=>{let a=t*Math.PI*2;return i.set(r*.5,Math.max(.045,y+Math.sin(a)*.52*n),e+Math.cos(a)*.52*n),[`#070706`,.08]},new n(0,y,e)),t.sheet(18,5,(t,n,i)=>{let[a,o]=[s(-.13,Math.PI+.13,t),n*Math.PI*2],c=.34+Math.cos(o)*.009;return i.set(r*(u(e)+.001+Math.sin(o)*.007),y+Math.sin(a)*c,e+Math.cos(a)*c),[N,.75]},!1,[C,0],new n(r*.83,y,e));let a=(t,a,o,s)=>i(28,a.length-1,t,(t,n,i)=>{let[c,l]=a[Math.round(n*(a.length-1))],u=t*Math.PI*2;return i.set(r*(.742+l),y+Math.sin(u)*c,e+Math.cos(u)*c),[o,s]},new n(r*.72,y,e),!0);a(O,[[.18,-.085],[.272,-.083],[.294,-.062],[.3,-.02],[.3,.03],[.292,.062],[.262,.078],[.21,.076],[.192,.062]],`#1b1a19`,.5),a(D,[[.194,.064],[.182,.05],[.165,.046],[.125,.057],[.085,.064],[.062,.066],[.056,.08],[.036,.088],[.001,.09]],`#ffffff`,.7)});let d=(e,r)=>{let[a,o,c]=[.849,.19,Math.abs(e)+.095],l=r<0?1.75:1.68,u=[];for(let e of[l,l+.1])u.push([a,e,1,0]);for(let e=0;e<=7;e++){let t=e/7*(Math.PI/2);u.push([a-o+Math.cos(t)*o,c-o+Math.sin(t)*o,Math.cos(t),Math.sin(t)])}for(let e of[.42,.2,0])u.push([e,c+.016*(1-(e/.65)**2),0,1]);let f=[...u,...u.slice(0,-1).reverse().map(([e,t,n,r])=>[-e,t,-n,r])],p=(e,t)=>i(f.length-1,t.length-1,e,(e,n,i)=>{let[a,o,s,c]=f[Math.round(e*(f.length-1))],[l,u,p]=t[Math.round(n*(t.length-1))];return i.set(a+s*l,u,(o+c*l)*r),[`#ffffff`,p]},new n(0,.45,0));p(C,[[-.09,.335,.3],[-.012,.342,.4],[.008,.365,.6],[.012,.44,.8],[.01,.522,.9],[-.006,.548,1],[-.09,.556,.7]]),p(w,[[.012,.442,.9],[.0185,.447,.9],[.0185,.466,1],[.012,.471,1]]),i(12,1,C,(e,t,n)=>{let i=s(-.72,.72,e);return n.set(i,s(.19,.37,t),(c-.1-.05*(i/.72)**4)*r),[`#ffffff`,.35]}),function(e,t,n,r,i){let[a,o]=[.165,.078];z(e,A,[t-i*a,n-o,r],[t+i*a,n-o,r],[t+i*a,n+o,r],[t-i*a,n+o,r],[0,0,i])}(t,0,.452,(c+.034)*r,r)};d(g,-1),d(_,1);let b=(e,t,r,a,o,s,c,l=`#ffffff`,u=.9)=>{let f=new n((t+r)/2,(a+o)/2,(s+c)/2),p=new n((r-t)/2,(o-a)/2,(c-s)/2);for(let t of[0,1,2])for(let n of[-1,1])i(1,1,e,(e,r,i)=>{let a=[0,0,0];return a[t]=n,a[(t+1)%3]=e*2-1,a[(t+2)%3]=r*2-1,i.set(f.x+a[0]*p.x,f.y+a[1]*p.y,f.z+a[2]*p.z),[l,u]},f)},F=(e,r,i,a=`#ffffff`,o=5)=>{let[s,c,l]=[new n,new n,new n];t.sheet(o,r.length-1,(e,t,n)=>{let o=Math.round(t*(r.length-1));s.subVectors(r[Math.min(r.length-1,o+1)],r[Math.max(0,o-1)]).normalize(),c.set(0,1,0),Math.abs(s.y)>.9&&c.set(1,0,0),c.cross(s).normalize(),l.crossVectors(s,c);let u=e*Math.PI*2;return n.copy(r[o]).addScaledVector(c,Math.cos(u)*i).addScaledVector(l,Math.sin(u)*i),[a,.9]},!0,[e,0])};b(C,-.365,.365,.585,.742,-2.109,-2.085,`#ffffff`,.35);for(let e=0;e<6;e++)b(e===0||e===5?w:C,-.365,.365,.586+e*.03,.594+e*.03,-2.121,-2.105);b(w,-.038,.038,.635,.692,-2.127,-2.1149999999999998),a(e=>{let[t,n]=[Math.min(e*.375,e*.665),Math.max(e*.375,e*.665)];b(w,t,n,.582,.746,-2.1109999999999998,-2.085),i(6,3,T,(e,r,i)=>{let[a,o]=[s(t+.01,n-.01,e),s(.592,.736,r)];return i.set(a,o,-2.1149999999999998-.016*(1-(e*2-1)**4)*(1-(r*2-1)**4)),[`#ffffff`,1]});let r=(t,n,r,a,o)=>i(6,1,E,(i,c,l)=>{let f=s(t,n,i**1.6);return l.set(e*(u(f)+.006),s(r,a,c),f+(t<0?-.004:.004)),[o,1]});r(g,-1.9000000000000001,.592,.732,`#f08a16`);for(let[t,n,r,i,a]of[[.335,.7,.6,.67,`#8c0f0a`],[.5,.7,.675,.785,`#8c0f0a`],[.335,.41,.675,.785,`#cfcdc4`],[.415,.495,.675,.785,`#f08a16`]])b(E,Math.min(e*t,e*n),Math.max(e*t,e*n),r,i,2.156,2.182,a,1);r(_,2,.6,.785,`#8c0f0a`)}),b(C,-.33,.33,.6,.785,_,2.172,`#ffffff`,.6),b(w,-.71,.71,.79,.799,_,2.176),b(w,-.07,.07,.7,.72,2.172,2.184),F(w,[new n(.5,.235,1.9),new n(.5,.232,2.2),new n(.5,.225,2.27)],.021);let[I,L,R]=[.905,.925,1.345],B=e=>s(.757,.603,e)+.014*Math.sin(Math.PI*e);a(e=>{i(12,8,ee,(t,n,r)=>{let i=s(.9,R,n),a=(i-.915)/.43;return r.set(e*B(n),i,s(-1+.64*a,1.42-.58*a,t)),[N,1]});let t=[];for(let r=0;r<=5;r++)t.push(new n(e*(B(r/5)+.004),s(I,R,r/5),s(-1.005,-.365,r/5)));for(let r=1;r<6;r++)t.push(new n(e*(B(1)+.008),R+.004,s(-.365,.845,r/6)));for(let r=5;r>=0;r--)t.push(new n(e*(B(r/5)+.004),s(L,R,r/5),s(1.425,.845,r/5)));F(C,t,.0075),b(C,Math.min(e*.836,e*.85),Math.max(e*.836,e*.85),.475,.515,-.94,.84);for(let t of[.04,.83])b(w,Math.min(e*.812,e*.838),Math.max(e*.812,e*.838),.762,.786,t-.06,t+.06);b(C,Math.min(e*.77,e*.83),Math.max(e*.77,e*.83),.955,.985,-.76,-.7),i(6,6,C,(t,n,r)=>{let[i,a]=[(t-.5)*2,(n-.5)*2],o=Math.sqrt(Math.max(0,1-i**4))*Math.sqrt(Math.max(0,1-a**4));return r.set(e*(.905+i*.085),.995+a*.052,-.73-.05*o),[`#ffffff`,1]},new n(e*.9,1,-.6)),i(1,1,w,(t,n,r)=>(r.set(e*(.905+(t-.5)*.155),.995+(n-.5)*.092,-.728),[`#ffffff`,1]),new n(e*.9,1,-.9))});let V=(e,t)=>.05*(1-Math.abs(e)**3)*t**4,H=(e,t,n)=>n.set(e*s(.735,.592,t),s(I,R,t)+V(e,t),s(-1,-.36,t)-.072*(1-e*e)*(1-.35*t)),U=(e,t,n)=>n.set(e*s(.735,.592,t),s(L,R+.003,t)+V(e,t),s(1.42,.84,t)+.05*(1-e*e));for(let e of[H,U]){i(10,5,S,(t,n,r)=>(e(t*2-1,n,r),[`#ffffff`,1]));let t=[],r=(r,i)=>t.push(e(r,i,new n).add(new n(0,.002,e===H?-.003:.003)));for(let e=0;e<=10;e++)r(-.97+e*.194,.035);for(let e=1;e<=4;e++)r(.97,.035+e*.235);for(let e=1;e<=10;e++)r(.97-e*.194,.975);for(let e=1;e<=4;e++)r(-.97,.975-e*.235);F(C,t,.0105)}i(10,1,C,(e,t,n)=>{let r=s(-.66,.66,e);return n.set(r,.938-t*.004,s(-1.02,-1.1,t)-.06*(1-(r/.735)**2)),[`#ffffff`,.6]},new n(0,0,-1));for(let e of[-.52,.06])F(C,[0,.33,.66,1].map(t=>H((e+t*.46)/.72,.05+t*.045,new n).add(new n(0,.012,-.012))),.006);i(12,8,x,(e,t,n)=>{let r=e*2-1;return n.set(r*.605,R+.05*(1-Math.abs(r)**3)+.012*Math.sin(t*Math.PI),s(-.365-.047*(1-r*r),.845+.05*(1-r*r),t)),[N,1]}),F(C,[new n(-.62,.95,-1.12),new n(-.66,1.3,-1.02),new n(-.7,1.72,-.9)],.0028,`#ffffff`,4);{let[e,r,i,a]=[1.408,.18,.105,-.05];b(C,-.2,.2,e-.018,e,a-.09,a+.09),t.sheet(24,7,(t,n,o)=>{let s=t*Math.PI*2,[c,l]=[Math.cos(s),Math.sin(s)],u=1/(Math.abs(c)**8+Math.abs(l)**8)**(1/8),f=n<.75?n/.75:1,p=n<.75?1:1-(n-.75)/.25*.999,d=(1-.1*f)*p*(n>.6&&n<.75?.985:1);return o.set(c*u*r*d,e+i*(f-.03*(1-p))+(n>=.75?.005*(1-p):0),a+l*u*.07*d),[`#ffffff`,1]},!0,[k,-1],new n(0,e+.05,a));for(let n of[-1,1])z(t,k,[-n*.155,e+.012,a+n*.0715],[n*.155,e+.012,a+n*.0715],[n*.146,e+i-.012,a+n*.0655],[-n*.146,e+i-.012,a+n*.0655],[0,.1,n])}{let e=H(-.42,.13,new n),r=new n(0,.56,-.83),i=(t,n)=>[e.x+t,e.y+n*.83+r.y*.004,e.z+n*.56+r.z*.004-(e.x+t)*.02];z(t,j,i(.085,0),i(-.085,0),i(-.085,.085),i(.085,.085),[0,.56,-.83])}if(e){let r=(t,r,i)=>{let[a,o]=[Math.cos(e.turn),Math.sin(e.turn)];return new n(e.x+t*a+i*o,r,e.z-t*o+i*a)};F(w,[r(0,0,0),r(0,1.2,0),r(0,2.42,0)],.024,`#ffffff`,8),t.sheet(14,3,(e,t,n)=>{let[i,a]=[[.17,0],[.16,.05],[.05,.075],[.02,.08]][Math.round(t*3)];return n.copy(r(Math.cos(e*6.2832)*i,a,Math.sin(e*6.2832)*i)),[`#8d8981`,.7]},!0,[O,0],new n(e.x,0,e.z));for(let e of[-1,1]){let n=(t,n,i=e*.03)=>r(e*t,n,i).toArray();z(t,M,n(-.4,2.12),n(.4,2.12),n(.4,2.32),n(-.4,2.32),r(0,0,e).sub(r(0,0,0)).toArray())}let i=[[-.4,2.12],[.4,2.12],[.4,2.32],[-.4,2.32],[-.4,2.12]];for(let e=0;e<4;e++)t.sheet(1,1,(t,n,a)=>{let[o,c]=[i[e],i[e+1]];return a.copy(r(s(o[0],c[0],t),s(o[1],c[1],t),(n-.5)*.06)),[`#ffffff`,.9]},!1,[w,0],r(0,2.22,0))}return t.build()}(V.sign??null),K);q.castShadow=q.receiveShadow=!0;let J=f(2.5,5.3,.74),Y=new e;Y.add(q,J.mesh),Y.position.copy(F),Y.rotation.y=B;let te=F.clone().add(new n(0,1.1,0)),X=V.sign?new n(V.sign.x,0,V.sign.z).applyAxisAngle(new n(0,1,0),B).add(F):null,Z=0,Q=9,$=e=>r(0,.03,e)*r(.24,.13,e);return{group:Y,hit:e=>d(e,F,B,[b.w+.1,1.55,b.l])||!!X&&d(e,X,B+V.sign.turn,[.9,2.45,.4]),hail:()=>void(Q=0),update(e){Q<1&&(Q+=e,G.value=$(Q)+$(Q-.32)),(Z-=e)>0||(Z=1.2,u.ambient(te,H),W.value=u.lampK.value)},dispose(){q.geometry.dispose(),K.dispose(),U.dispose(),J.dispose()}}}export{B as t};
