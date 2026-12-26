@@ -1,1 +1,0 @@
-import{St as e,_o as t}from"./index-BLjYBxxG.js";function n(n){let{fur:r}=e(n);return t(`i`,{class:`net-coat`,"aria-hidden":`true`,style:`background:radial-gradient(circle at 50% 108%, ${r.belly} 0 26%, transparent 54%), linear-gradient(${r.back}, ${r.flank})`})}var r=t=>e(t).name;export{r as n,n as t};
