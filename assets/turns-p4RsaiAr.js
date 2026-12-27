@@ -1,0 +1,1 @@
+var e=class{said=new Map;next;constructor(e=Math.random){this.next=e}pick(e,t){let n=(this.said.get(e)??[]).filter(e=>t.includes(e));n.length>=t.length&&(n=n.slice(-1));let r=t.filter(e=>!n.includes(e)),i=(r.length?r:t)[Math.floor(this.next()*(r.length||t.length))];return this.said.set(e,[...n,i]),i}};export{e as t};

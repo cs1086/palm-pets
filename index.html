@@ -52,6 +52,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; font: 16px/1.55 var(--roun
 .still::before { content: ''; position: fixed; inset: 0; background: var(--still) 50% 48% / cover; animation: fade .3s both; }
 @keyframes fade { from { opacity: 0; } }
 .title { --row: 14px; --foot: 24px; position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #fff8ec; pointer-events: none !important;
+overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
 padding: calc(var(--safe-t) + 7vh) 24px calc(var(--safe-b) + var(--foot));
 background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38 26 18 / 0) 42%, rgb(38 26 18 / 0) 52%, rgb(38 26 18 / .66) 80%, rgb(38 26 18 / .86)); transition: opacity .6s; }
 .title.off { opacity: 0; }
@@ -62,8 +63,8 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 .title .sub { margin-top: 10px; font-size: 17px; letter-spacing: .06em; text-shadow: 0 1px 2px rgb(30 18 10 / .7), 0 2px 14px rgb(30 18 10 / .6); }
 .below { width: min(360px, 100%); display: grid; gap: var(--row); justify-items: center; }
 .gate { pointer-events: auto; width: min(340px, 100%); display: grid; gap: min(12px, var(--row)); justify-items: center; min-height: calc(48px + var(--row) * 5); align-content: end; }
-.title .rating { padding-top: var(--row); border-top: 1px solid rgb(255 248 236 / .22); text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
-.policy { pointer-events: auto; min-height: 44px; margin: -8px 0 -14px; display: flex; align-items: center; font-size: 13px; text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
+.title .rating { pointer-events: auto; padding-top: var(--row); border-top: 1px solid rgb(255 248 236 / .22); text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
+.policy { pointer-events: auto; min-height: 44px; margin: -8px 0 max(-14px, -1 * var(--foot)); display: flex; align-items: center; font-size: 13px; text-shadow: 0 1px 3px rgb(30 18 10 / .8); }
 .policy a { min-height: 44px; padding: 0 5px; display: grid; place-items: center; color: inherit; text-underline-offset: 4px; text-decoration-color: rgb(255 248 236 / .45); }
 .gate p { font-size: 14px; line-height: 1.6; text-shadow: 0 1px 3px rgb(30 18 10 / .8); text-wrap: balance; }
 .hear-row { min-height: 44px; margin: -8px 0 -12px; }
@@ -83,9 +84,16 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 .rating b, .rating span { display: block; font-weight: 400; }
 .rating .bit { display: inline-block; }
 .rating b { font-size: 14.5px; }
+@media (max-width: 352px) {
+.title { padding-inline: calc(12px + var(--safe-l)) calc(12px + var(--safe-r)); }
+.title .rating { gap: 8px; font-size: 12.5px; }
+.title .hear-row button { padding-inline: 4px; }
+}
 @media (min-aspect-ratio: 23/20) {
 .still::before { background-position: 70% 50%; }
-.title { justify-content: center; align-items: flex-start; gap: clamp(20px, 5vh, 44px); text-align: left; padding: 0 0 0 max(calc(var(--safe-l) + 5vw), 7.5vw); background: linear-gradient(90deg, rgb(38 26 18 / .82), rgb(38 26 18 / .68) 32%, rgb(38 26 18 / 0) 62%); }
+.title { justify-content: flex-start; align-items: flex-start; gap: clamp(20px, 5vh, 44px); text-align: left; padding: calc(var(--safe-t) + 6px) var(--safe-r) calc(var(--safe-b) + 12px) max(calc(var(--safe-l) + 5vw), 7.5vw); background: linear-gradient(90deg, rgb(38 26 18 / .82), rgb(38 26 18 / .68) 32%, rgb(38 26 18 / 0) 62%); }
+.title > :first-child { margin-top: auto; }
+.title .below { margin-bottom: auto; }
 .title h1 { font-size: clamp(52px, 8.4vw, 118px); }
 .title .sub { font-size: clamp(15px, 1.7vw, 23px); }
 .gate { justify-items: start; align-content: start; }
@@ -95,11 +103,23 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 .title { gap: 14px; }
 .title h1 { font-size: 50px; }
 .title .sub { margin-top: 4px; font-size: 15.5px; }
-.below { gap: 8px; width: 330px; }
+.below { gap: 8px; width: min(330px, 100%); }
 .gate { min-height: 78px; gap: 6px; }
 .title .rating { padding-top: 9px; font-size: 12.5px; line-height: 1.45; }
 .policy { margin: -6px 0 -12px; }
 .hear-row { margin: -10px 0 -12px; }
+}
+@media (max-width: 760px) and (min-aspect-ratio: 23/20) {
+.title { background: linear-gradient(90deg, rgb(38 26 18 / .85), rgb(38 26 18 / .67) min(58%, 340px), transparent 75%); }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+.title { gap: 6px; padding-bottom: calc(var(--safe-b) + 6px); }
+.title h1 { font-size: 42px; }
+.title .sub { margin-top: 2px; font-size: 15px; }
+.below { gap: 6px; }
+.gate { min-height: 74px; gap: 4px; }
+.title .rating { padding-top: 5px; }
+.policy { margin: -6px 0; }
 }
 </style>
 <script>
@@ -152,9 +172,9 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
   }).catch(() => {})
 }
 </script>
-  <script type="module" crossorigin src="./assets/index-D2bmMl1S.js"></script>
+  <script type="module" crossorigin src="./assets/index-BBTU2PF9.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
-  <link rel="modulepreload" crossorigin href="./assets/font-Cnz2r8MI.js">
+  <link rel="modulepreload" crossorigin href="./assets/font-DHafBGiK.js">
 </head>
 <body>
 <canvas id="view" aria-label="倉鼠的家"></canvas>
@@ -169,7 +189,7 @@ background: linear-gradient(rgb(38 26 18 / .74), rgb(38 26 18 / .58) 17%, rgb(38
 </div>
 </div></div>
 <noscript>這個遊戲需要開啟 JavaScript。</noscript>
-<link rel="stylesheet" crossorigin href="./assets/font-DHm2hBzb.css">
-<link rel="stylesheet" crossorigin href="./assets/index-B--kD0ax.css">
+<link rel="stylesheet" crossorigin href="./assets/font-ClB-MUJ1.css">
+<link rel="stylesheet" crossorigin href="./assets/index-CJhNeZ2C.css">
 </body>
 </html>

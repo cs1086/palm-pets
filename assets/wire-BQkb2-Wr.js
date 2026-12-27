@@ -1,0 +1,1 @@
+var e=e=>e.ready?e:null;export{e as t};
