@@ -1,0 +1,1 @@
+import{Tl as e,wl as t}from"./index-DN1kUQAm.js";var n=class{u=0;v=0;left=0;k=0;go(e,n){this.u=t(e,-.5,.5),this.v=t(n,-.5,.5),this.left=.16}step(t){this.left-=t;let n=this.left>0;this.k=e(this.k,+!!n,n?18:5,t)}get x(){return this.u*this.k}get y(){return this.v*this.k}};export{n as t};

@@ -1,0 +1,161 @@
+import{$i as on,Al as ee,Bi as e,Br as r,Ci as i,Di as a,Dl as o,Fr as s,Hr as c,Ir as l,Li as u,ba as d,fn as f,gn as p,hn as m,kl as h,nr as T,rr as t,va as _,wl as O,ya as y}from"./index-DN1kUQAm.js";import{b}from"./show-B_qwAeHA.js";import{t as te}from"./sim-DU20EmQf.js";import{C as x,D as ne,J as re,K as ie,L as S,Q as ae,V as oe,Y as se,Z,_ as w,d as ce,g,h as E,o as D,v,w as le}from"./arts-BEBR7mhf.js";import{r as k}from"./duel-DjPGHAJy.js";import{n as A,t as ue}from"./room-DTPnuT8b.js";var de=new c(`#cfe2ff`),j=new c(`#dfe8f5`),et=[.062,.075,.09],tt=[84,116,156],nt=[.5,.74,1],rt=[.056,.063,.072],it=.031,at=.118,M=1.74,ot=2.53,st=.135,ct=Math.PI*2,lt=.6,ut=[{...b.leap,tail:-1.6},{...b.leap,tail:1.6}],N={...b.ball,p1:.2,p2:.1,p3:-.14,p4:-.3,lid:0,earBack:.45},P=[[D,0,2],[1.42,5.75,8],[1.6,6.45,5],[M,8.2,20]],[F,I]=[420,1500],L=22,R=new y(0,1,0),dt=new y(1,0,0),[z,B,en]=[new y,new y,new y],[tn,nn]=[new e,new e],rn=[new d(0,0,0,0),new d(0,0,0,0)];function V(e,t,[n,r,i],a=1){let o=[],c=[],u=[],d=(e,n,r)=>{let i=Math.imul(Math.imul(e,374761393)^Math.imul(n,668265263)^Math.imul(r,0x4bf19f61)^t,0x41c64e6d);return((i^i>>>15)>>>0)/4294967296},f=(e,t,n)=>{let[r,i,a]=[9,9,0],[o,s,c]=[Math.floor(e),Math.floor(t),Math.floor(n)];for(let l=o-1;l<=o+1;l++)for(let o=s-1;o<=s+1;o++)for(let s=c-1;s<=c+1;s++){let c=Math.hypot(l+d(l,o,s)-e,o+d(l+731,o,s)-t,s+d(l,o+257,s)-n);c<r?(i=r,r=c,a=d(l,o,s+463)):c<i&&(i=c)}return[ee(0,.5,i-r),a]},p=new Int32Array((e+1)**3).fill(-1),m=s=>{let c=(s[0]*(e+1)+s[1])*(e+1)+s[2];if(p[c]>=0)return p[c];p[c]=o.length/3,z.fromArray(s.map(t=>Math.tan((t/e-.5)*(Math.PI/2)))).normalize();let{x:l,y:d,z:m}=z,h=ee(-.55,.85,Math.sin(l*2.1+t)*Math.sin(d*2.7+2)+Math.sin(m*2.4+l*1.9)*.5),[T,_,y]=[l+.12*Math.sin(d*5.3),d+.12*Math.sin(m*4.7+1),m+.12*Math.sin(l*5.9+2)],[b,te]=f(T*3*a+40,_*3*a+40,y*3*a+40),[x,ne]=f(l*8.6*a+90,d*8.6*a+90,m*8.6*a+90),re=x*(ne>.3?ne:0),ie=Math.sin(l*2.3+t)*Math.sin(d*2.9+1)+Math.sin(m*2.6+d*1.7)*.6;return z.multiplyScalar(1+n*ie+r*(.25+.95*h)*(b*(.45+.9*te)-.5)+i*(.45+.7*h)*re),o.push(z.x,z.y,z.z),u.push(O(.55*b+.5*re+.12)),p[c]};for(let t=0;t<3;t++)for(let n of[0,e])for(let r=0;r<e;r++)for(let i=0;i<e;i++){let[e,a,o,s]=[[r,i],[r+1,i],[r+1,i+1],[r,i+1]].map(([e,r])=>{let i=[0,0,0];return i[t]=n,i[(t+1)%3]=e,i[(t+2)%3]=r,m(i)});n?c.push(e,a,o,e,o,s):c.push(e,o,a,e,s,o)}let h=new l;return h.setAttribute(`position`,new s(new Float32Array(o),3)),h.setAttribute(`aClump`,new s(new Float32Array(u),1)),h.setIndex(c),h.computeVertexNormals(),h}var an=`
+${t}
+/** 一粒一粒的冰晶，角度剛好對到光才閃。q 是雪上的位置（公尺） */
+float glint(vec3 q, vec3 toHalf){
+  vec3 id = floor(q*2100.);
+  vec3 f = vec3(gritHash(id + 9.1), gritHash(id + 21.7), gritHash(id + 37.3)) - .5;
+  return pow(max(0., dot(normalize(f), toHalf)), 90.)*step(.35, gritHash(id + 51.9));
+}
+/** 背光的那一側不是黑的：光從亮的地方鑽過來，越深越藍 */
+vec3 soak(vec3 n, vec3 at){
+  #if NUM_DIR_LIGHTS > 0
+    float k = clamp(dot(n, directionalLights[0].direction)*.5 + .5, 0., 1.);
+    return directionalLights[0].color*vec3(.5, .74, 1.)*(.22 + .78*k*k)*.11*poolAt(at);
+  #else
+    return vec3(0.);
+  #endif
+}
+uniform vec4 uPet[6];
+/** 身體擋住多少天光：只算露在雪面外面的，埋在裡面的不算。n 是世界座標的法線 */
+float petShade(vec3 p, vec3 n){
+  float a = 1.;
+  for(int i = 0; i < 6; i++){
+    vec3 d = uPet[i].xyz - p; float l2 = max(dot(d, d), 1e-5), r = uPet[i].w*1.12;
+    a *= 1. - clamp(dot(n, d)/sqrt(l2)*.85 + .15, 0., 1.)*min(1., r*r/l2)*.86;
+  }
+  return .08 + .92*a;
+}
+/** 廟口的燈是橘的，雪照實算會變成一堆橘子冰沙。眼睛會自己把雪看成白的，相機不會，這裡替它看 */
+vec3 cool(vec3 c){ return mix(c, dot(c, vec3(.25, .6, .15))*vec3(.92, .99, 1.1), .86); }
+#if NUM_DIR_LIGHTS > 0
+  #define TO_HALF normalize(normalize(vViewPosition) + directionalLights[0].direction)
+#endif
+`;function H(e,t){let n=new a({roughness:.94,envMapIntensity:.9});return n.onBeforeCompile=n=>{Object.assign(n.uniforms,t,{uPet:{value:e.arena.spheres}}),n.vertexShader=n.vertexShader.replace(`#include <common>`,`#include <common>
+attribute float aClump; uniform vec4 uSize; varying vec3 vSnow, vWorld; varying float vClump;`).replace(`#include <begin_vertex>`,`#include <begin_vertex>
+        float foot = 1. - clamp(transformed.y, 0., 1.);
+        transformed.xz *= 1. + uSize.w*foot*foot;
+        vSnow = position*uSize.xyz; vClump = aClump;
+        vec4 inWorld = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          inWorld = instanceMatrix*inWorld;
+          vSnow = vSnow*length(instanceMatrix[1].xyz) + float(gl_InstanceID)*.0173;
+        #endif
+        vWorld = (modelMatrix*inWorld).xyz;`),n.fragmentShader=n.fragmentShader.replace(`#include <common>`,`#include <common>
+varying vec3 vSnow, vWorld; varying float vClump; uniform vec2 uDirt; uniform float uGain;`).replace(`#include <lights_physical_pars_fragment>`,`#include <lights_physical_pars_fragment>
+${an}`).replace(`#include <color_fragment>`,`
+        vec3 q = vSnow;
+        float patches = grit(q*90. + 9.), clods = grit(q*260.), crumbs = grit(q*640. + 3.), fine = grit(q*1500. + 7.), grain = grit(q*3100. + 1.);
+        float up = clamp(vClump, 0., 1.);
+        vec3 snow = mix(vec3(.62, .75, .92), vec3(.86, .92, .98), smoothstep(.05, .85, up*.7 + crumbs*.4))*mix(.88, 1.05, fine)*mix(.93, 1.05, grain);
+        // 沙一粒一粒黏在滾動的那一圈，東一塊西一塊
+        float belt = uDirt.x*exp(-(q.x*q.x)/(uDirt.y*uDirt.y))*(.1 + .5*smoothstep(.34, .72, patches));
+        float sandy = smoothstep(-.035, .035, grain*.45 + fine*.55 - 1. + belt + .06*(1. - up)*uDirt.x);
+        diffuseColor.rgb *= mix(snow, mix(vec3(.2, .145, .095), vec3(.62, .51, .37), smoothstep(.3, .7, grit(q*2300. + 5.))), sandy);
+        float snowHeight = clods*.0011 + crumbs*.00072 + fine*.00034 + sandy*.00022;`).replace(`#include <normal_fragment_maps>`,`normal = gritBump(normal, snowHeight, 1.);`).replace(`#include <lights_fragment_end>`,`#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse *= mix(.56, 1., up);
+        reflectedLight.directDiffuse = mix(cool(reflectedLight.directDiffuse), reflectedLight.directDiffuse, sandy)*mix(.78, 1., up);
+        reflectedLight.indirectDiffuse = mix(cool(reflectedLight.indirectDiffuse), reflectedLight.indirectDiffuse, sandy);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb*soak(normal, vWorld)*(1. - sandy*.7);
+        float near = petShade(vWorld, inverseTransformDirection(normal, viewMatrix));
+        reflectedLight.indirectDiffuse *= uGain*near;
+        reflectedLight.directDiffuse *= uGain*mix(1., near, .5);
+        #if NUM_DIR_LIGHTS > 0
+          reflectedLight.directSpecular += reflectedLight.directDiffuse*glint(q, TO_HALF)*14.*(1. - sandy);
+        #endif`)},n.customProgramCacheKey=()=>`duel-snow`,n}var U=class{points;uniforms={uBox:{value:new d(0,0,0,.4)},uFall:{value:new d(0,0,.05,.02)},uBurst:{value:new d(0,0,0,-1)},uHole:{value:new d(0,0,0,0)},uWay:{value:new y(0,0,1)},uShell:{value:.06},uScale:{value:1},uLit:{value:new c},uSpark:{value:m.at},uSparkLit:{value:m.color}};constructor(e){let[t,n]=[F,I].map(t=>Math.round(t*e.rich)),r=t+n,i=h(2512),[a,o]=[new Float32Array(r*4),new Float32Array(r*4)];for(let e=0;e<r;e++)if(a.set([i.next(),i.next(),i.next(),i.next()],e*4),e<t)o.set([e/t,0,0,-1],e*4);else{let[t,n]=[i.next()*ct,i.range(-.55,1)],r=Math.sqrt(1-n*n);o.set([Math.sin(t)*r,n,Math.cos(t)*r,.5+3*i.next()**1.8],e*4)}let c=e.keep(new l);c.setAttribute(`position`,new s(new Float32Array(r*3),3)),c.setAttribute(`aSeed`,new s(a,4)),c.setAttribute(`aWay`,new s(o,4)),this.points=e.add(new u(c,e.keep(new on({uniforms:this.uniforms,vertexShader:`
+        attribute vec4 aSeed, aWay;
+        uniform vec4 uBox, uFall, uBurst, uHole, uSpark; uniform vec3 uWay, uLit, uSparkLit; uniform float uShell, uScale;
+        varying vec4 vFlake; varying vec3 vLit; varying float vStar;
+        void main(){
+          vec3 p; float size = 0.; vStar = 0.;
+          if(aWay.w < 0.){
+            // 每一片自己的快慢，一邊掉一邊左右晃
+            float t = uFall.x, slow = mix(.14, .3, aSeed.w);
+            vec3 at = aSeed.xyz*uBox.w + vec3(uFall.z, -slow, uFall.w)*t + .007*vec3(sin(t*2.1 + aSeed.w*40.), 0., cos(t*1.7 + aSeed.x*40.));
+            vec3 corner = uBox.xyz - uBox.w*.5;
+            p = corner + mod(at - corner, uBox.w);
+            vec3 e = abs(p - uBox.xyz)/uBox.w;
+            size = mix(.0006, .0021, aSeed.w*aSeed.w)*step(aWay.x, uFall.y)*smoothstep(.5, .4, max(e.x, max(e.y, e.z)))*step(.0004, p.y);
+            vStar = step(.55, fract(aSeed.y*17.))*smoothstep(.0009, .0013, size);
+            size *= 1. + .5*vStar;
+          } else if(uBurst.w >= 0.){
+            float t = uBurst.w, k = 3.4, gone = (1. - exp(-k*t))/k;
+            p = uBurst.xyz + aWay.xyz*(uShell*(.35 + .65*sqrt(aSeed.x)) + aWay.w*gone);
+            // 雪粉很輕：一下就被空氣拖住，然後慢慢飄下來
+            p.y -= (.35 + .8*aSeed.y)*(t - gone)*1.6;
+            size = mix(.00035, .0017, pow(aSeed.z, 3.))*smoothstep(0., .006, t);
+            vStar = step(.86, aSeed.w)*smoothstep(.0005, .0009, size);
+            size *= 1. + 1.4*vStar;
+            float ground = .0005 + .001*aSeed.w;
+            if(p.y < ground){ p.y = ground; size *= smoothstep(1.6, .9, t); }
+          }
+          // 往鏡頭飛的讓開臉：留一個洞，邊緣疏疏密密
+          if(uHole.w > 0.){
+            vec3 d = p - uHole.xyz; float ahead = dot(d, uWay); vec3 side = d - uWay*ahead;
+            float far = max(length(side), 1e-5), need = uHole.w*(1. + .8*aSeed.x*aSeed.x)*smoothstep(-.03, .012, ahead);
+            if(far < need) p += side/far*(need - far);
+          }
+          vec4 mv = viewMatrix*vec4(p, 1.);
+          gl_Position = size > 0. ? projectionMatrix*mv : vec4(2., 2., 2., 1.);
+          gl_PointSize = max(size*2.*uScale/max(-mv.z, .01), 1.4);
+          float a = aSeed.x*6.28 + (aWay.w < 0. ? uFall.x*(1. + 3.*aSeed.y) : max(uBurst.w, 0.)*(6. + 20.*aSeed.y));
+          // 雪花是一片薄的：轉到側面就變窄
+          vFlake = vec4(cos(a), sin(a), mix(1., .28 + .72*abs(cos(a*.7 + aSeed.z*6.)), vStar), aSeed.y);
+          vec3 to = uSpark.xyz - p;
+          vLit = uLit*mix(.8, 1.15, aSeed.w) + uSparkLit*.17/(dot(to, to) + uSpark.w*uSpark.w);
+          // 雪花的平面剛好對到光，亮一下
+          vLit *= 1. + 2.6*vStar*pow(abs(sin(a*1.3 + aSeed.w*9.)), 12.);
+        }`,fragmentShader:`
+        varying vec4 vFlake; varying vec3 vLit; varying float vStar;
+        void main(){
+          vec2 p = gl_PointCoord*2. - 1.; p.y = -p.y;
+          vec2 c = vec2(p.x*vFlake.x + p.y*vFlake.y, (p.y*vFlake.x - p.x*vFlake.y)/vFlake.z);
+          float r = length(c), a = atan(c.y, c.x), lit = 1.;
+          if(vStar > .5){
+            // 六角形的雪花：折成一瓣來畫，一根主枝，兩旁一節一節往外長的小枝
+            float k = vFlake.w, b = abs(mod(a + 1.0472, 1.0472) - .5236);
+            vec2 e = vec2(cos(b), sin(b))*r;
+            float wide = max(fwidth(r)*.7, .035);
+            float s = mix(.17, .25, fract(k*7.3)), root = e.x - e.y*.577;
+            float twig = abs(mod(root + s*.5, s) - s*.5)*.866;
+            float reach = mix(.3, .52, fract(k*13.1))*smoothstep(.08, .34, root)*(1.04 - root);
+            float d = min(e.y, e.y < reach ? twig : 9.);
+            d = min(d, abs(r*cos(b) - .2 - .08*fract(k*5.))*1.2);
+            if(d > wide || r > .98) discard;
+            lit = 1.1;
+          } else {
+            // 黏在一起的一小坨：邊緣坑坑疤疤，上面亮、底下暗
+            float edge = .72 + .16*sin(a*3. + vFlake.w*40.) + .1*sin(a*5. + vFlake.w*90.);
+            if(r > edge) discard;
+            lit = .62 + .4*p.y*vFlake.z + .22*sin(c.x*7. + vFlake.w*30.)*sin(c.y*6.);
+          }
+          gl_FragColor = vec4(vLit*lit, 1.);
+        }`})))),this.points.frustumCulled=!1}light(e,t,n,r,i){let{uBox:a,uScale:o,uLit:s}=this.uniforms;a.value.set(t,n,r,i);let{camera:c,level:l}=e.arena;o.value=e.stage.inner.y/(2*Math.tan(c.fov*Math.PI/360)),s.value.copy(l).multiplyScalar(1.05).lerp(j,.12)}};function n(e,t){e.voice(`snowball-flurry`,.105,le(1.5,[`air`,0,.45,.78],[`sand`,135,.32,.68],[`air`,218,.73,.58],[`husk`,342,.26,1.21],[`air`,485,1,.71],[`sand`,671,.35,.68],[`husk`,742,.19,1.03],[`air`,823,.42,.85],[`sand`,976,.19,.7])),e.voice(`snowball-rolling`,.16,()=>{let[e,t,n]=[g(3400),g(900),g(150)],r=0,i=0;return w(1.05,(a,o)=>{i+=(6+10*o)/24e3,v()>.985&&(r=.5+.5*v()),r*=.994;let s=v(),c=.45+.55*Math.max(0,Math.sin(ct*i))**2;return((e(s)-t(s))*Math.abs(r)*1.7*c+n(s)*5.5*o)*(.25+.75*o)*Math.min(1,a*12)*Math.min(1,(1-o)*20)})}),e.voice(`snowball-whump`,.16,()=>{let e=x(e=>148+45*Math.exp(-e/.05)),[t,n,r]=[g(420),g(1850),g(560)];return w(1.5,(i,a)=>{let o=v();return e(i)*E(i,.002,.066)+t(o)*E(i,.001,.08)*3+(n(o)-r(o))*(E(i,.03,.12)*.7+.32*Math.sin(Math.PI*Math.min(1,a*1.5))**2*(1-a))})}),e.voice(`snowball-peek`,.098,le(.18,[`flap`,0,.65,1.04],[`cork`,18,.48,1.08],[`sand`,35,.74,.98]));let n={uSize:{value:new d(.05,.05,.05,0)},uDirt:{value:new _(1,.03)},uGain:{value:1}},s=e.add(new i(e.keep(V(e.low?18:44,37,[.035,.085,.05])),e.keep(H(e,n))));s.castShadow=s.receiveShadow=!0,s.frustumCulled=!1,s.userData.sketch=[.92,.95,1];let c={uSize:{value:new d(1,1,1,0)},uDirt:{value:new _(.6,.5)},uGain:{value:1}},l=e.solid(e.keep(V(e.low?3:6,91,[.2,.27,.15],.5).scale(.005,.005,.005)),e.keep(H(e,c)),e.low?90:190,{flat:.0034,bounce:.1,dent:.12});l.mesh.userData.sketch=[.86,.92,1];let u={value:0},m=e.low?null:e.add(new i(e.keep(new r(te+.008,64).rotateX(-Math.PI/2)),e.keep(function(e,t){let n=new a({roughness:.96,envMapIntensity:.85});return n.onBeforeCompile=n=>{Object.assign(n.uniforms,{uPiled:t,tDent:{value:e.arena.scuffs.map},uPet:{value:e.arena.spheres}}),n.vertexShader=n.vertexShader.replace(`#include <common>`,`#include <common>
+varying vec3 vWorld;`).replace(`#include <begin_vertex>`,`#include <begin_vertex>
+vWorld = (modelMatrix*vec4(position, 1.)).xyz;`),n.fragmentShader=n.fragmentShader.replace(`#include <common>`,`#include <common>
+varying vec3 vWorld; uniform float uPiled; uniform sampler2D tDent;`).replace(`#include <lights_physical_pars_fragment>`,`#include <lights_physical_pars_fragment>
+${an}
+        float dentAt(vec2 p){ return texture2D(tDent, p/.76 + .5).r; }
+`).replace(`#include <bumpmap_pars_fragment>`,`#include <shadowmask_pars_fragment>
+#include <bumpmap_pars_fragment>`).replace(`#include <color_fragment>`,`
+        vec2 at = vWorld.xz;
+        float n0 = grit(vec3(at*24., 3.)), n1 = grit(vec3(at*80., 5.)), n2 = grit(vec3(at*300., 8.)), n3 = grit(vec3(at*1050., 2.)), n4 = grit(vec3(at*2700., 6.));
+        vec4 mark = texture2D(tDent, at/.76 + .5);
+        float over = uPiled*1.5 - n0*.46 - n1*.32 - n2*.22 - mark.b*1.5 - (n3 - .5)*.34 - (n4 - .5)*.2;
+        if(over < 0.) discard;
+        float thick = smoothstep(0., .3, over);
+        vec3 snow = vec3(.84, .9, .97)*mix(.86, 1.05, n3)*mix(.92, 1.05, n4);
+        // 薄的地方透出沙的顏色
+        diffuseColor.rgb *= mix(vec3(.5, .43, .34), snow, mix(.5, 1., thick));
+        float snowHeight = thick*.0016 + n1*.0013*thick + n2*.0007 + n3*.00028;`).replace(`#include <normal_fragment_maps>`,`
+        float e = .003;
+        vec2 slope = vec2(dentAt(at + vec2(e, 0.)) - dentAt(at - vec2(e, 0.)), dentAt(at + vec2(0., e)) - dentAt(at - vec2(0., e)))*3.4;
+        normal = normalize((viewMatrix*vec4(normalize(vec3(-slope.x, 1., -slope.y)), 0.)).xyz);
+        normal = gritBump(normal, snowHeight, 1.);`).replace(`#include <lights_fragment_end>`,`#include <lights_fragment_end>
+        // 影子裡只剩散開的天光：雪很亮，不壓暗的話影子會淡到看不見，站在上面的就像貼上去的
+        float near = petShade(vWorld, vec3(0., 1., 0.)), shade = near*mix(.5, 1., getShadowMask());
+        reflectedLight.indirectDiffuse = cool(reflectedLight.indirectDiffuse)*shade;
+        reflectedLight.directDiffuse = cool(reflectedLight.directDiffuse)*mix(1., near, .6);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb*soak(normal, vWorld)*shade;
+        #if NUM_DIR_LIGHTS > 0
+          reflectedLight.directSpecular += reflectedLight.directDiffuse*glint(vec3(at.x, .7, at.y), TO_HALF)*16.*thick;
+        #endif`)},n.customProgramCacheKey=()=>`duel-snow-ground`,n}(e,u))));m&&(m.position.y=7e-4,m.receiveShadow=!0,m.renderOrder=-1,m.userData.sketch=[.6,.66,.74]);let y=new U(e),F=new k,I=T();for(let t of[I.material,...Object.values(I.shapes)])e.keep(t);let on=e.solid(e.keep(I.shapes.sunflower.clone().rotateX(Math.PI/2)),I.material,L,{flat:.0012,bounce:.3,dent:.1}),W=h(61),sn=Array.from({length:L},(e,t)=>({at:.06+.9*((t+W.next()*.7)/L),side:W.range(-.62,.62),yaw:W.next()*ct,size:W.range(.72,1.08),lean:W.range(-.7,.7)})),cn=[],G=null,ln=[],un=[],K=new Set,dn=(e,t)=>{K.add(e),f(e.actor.model,t)},er=t.size/t.grow,tr=t.actor.model.asset.header.landmarks.length*.01*er,nr=S(t)?.022*er:.002,rr=e=>Math.min(at,et[e.level-1]*o(.62,1,O(tr/.12))*(S(e.me)?1.06:1)*o(1,e.me.grow,.5)*o(1,e.you.grow,.3)),ir=e=>st-.11*(e.you.grow-1),ar=e=>{let{size:t,grow:n}=e.you,r=o(.75,1,t/n)*o(1,n,.8)*(e.out===`block`?.84:1);return[rt[e.level-1]*r,.041*r]},or=e=>{let[t,n]=e.to[e.out===`dodge`?e.i:e.j],r=Math.min(1,(te-.9*(e.out===`dodge`?rr(e):ar(e)[0]))/Math.hypot(t,n));return[t*r,n*r]};function sr(t,n,r,i,a={}){let[o,s,c]=[n[0]-r[0],n[1]-r[1],n[2]-r[2]],l=Math.hypot(o,s,c),u=Math.atan2(o,c),d=Math.min(l,A(r[0],r[2],u)*l/Math.hypot(o,c));e.film(t,{x:r[0],y:r[1],z:r[2],az:u,el:Math.asin(s/l),w:.01,h:2*l*Math.tan(i/2),near:d,...a})}function cr(e,t,n){let r=e.land[1],i=O((t-D)/(r-D)),a=ir(e)-(S(e.you)?.056:.044)*e.you.size-n,s=t<M?o(-.272,.005,O((t-D)/(M-D))**1.3):o(-.25,a,O((t-M)/(r-M))**1.15);return{u:i,size:o(it*o(1,e.me.grow,S(e.me)?1.3:1),n,i**.7),z:s,spin:function(e){if(e>=M)return P[3][1]+P[3][2]*(e-M);let t=e<P[1][0]?0:e<P[2][0]?1:2,[[n,r,i],[a,o,s]]=[P[t],P[t+1]],[c,l]=[a-n,O((e-n)/(a-n))];return r*(1+2*l)*(1-l)**2+o*l*l*(3-2*l)+c*(i*l*(1-l)**2-s*l*l*(1-l))}(t)}}function lr(t,n,r,i,a=0){let o=Math.max(nr*t.grow,a-.027*t.size);t.pose=N,t.tempo=9,t.yaw=t.x=0,t.pitch=i,t.z=r+Math.cos(i)*o,t.lift=n-.027*t.size-Math.sin(i)*o,t.legs(1,[.5,.75,.5]),t.hands(1,[.7,.3,2.2]);let s=a?ee(-.2,.5,Math.cos(i)):0;t.gaze.copy(e.camera.position),t.gazeWeight=2.86*s,t.wink=[0,0],t.anim.talk=.5*s}let ur=e.arena.ground,dr=e.arena.ground.height,ei=(e,t,n)=>({x:.07*e*n,y:.036*n,z:t+.24*n});function ti(e,t,n,r,i,a=!1){let{me:s,view:c}=e,l=Math.atan2(t.x,t.z-r),u=o(-.03,.027,i)*s.grow,d=a?lt:0;s.pose=ut[+(c>0)],s.tempo=a?5:60,s.yaw=l+-.9*c,s.pitch=-.2,s.roll=.12*c,s.x=Math.sin(l)*u,s.z=r+Math.cos(l)*u,s.lift=n-.027*s.size+.01*i-d;let[f,p]=[[2.4,2,2],[1.6,.4,4.2]];c>0?s.hands(1,f,p):s.hands(1,p,f),s.legs(1,[1.4,.2,-2.9],[1.5,-.2,-2.7]),s.gaze.set(t.x,t.y-d,t.z),s.gazeWeight=a?1:2.86,s.buried=a,s.anim.talk=.35,s.anim.overlay.nod=.3,s.blown=.55,S(s)&&function(e,t){e.anim.tail?.reset(),e.ends(rn,0);let[n,{x:r,y:i,z:a}]=rn,o=Math.hypot(r-n.x,a-n.z)||1,[s,c]=[(r-n.x)/o,(a-n.z)/o],l=i<0&&!t?i+lt:i;ur.height=(e=0,t=0)=>{let n=Math.hypot(e-r,t-a);return(e-r)*s+(t-a)*c<-.004||n>.24?0:l+.6*n+.02*Math.sin(n*25)}}(s,d)}let q=(t,n,r,i,a,o,s,c,l=.8)=>e.motes.add({kind:`soft`,x:t,y:n,z:r,vx:i,vy:a,vz:o,life:l*(.7+Math.random()*.6),size:s,grow:3,color:j,power:.3*c,opacity:.4*c,drag:3,spin:.6-Math.random()*1.2}),J=(e,t,n,r,i,a,o,s)=>{let c=l.take(e,t,n,r,i,a,o);return c.shape.set(.8+Math.random()*.6,.55+Math.random()*.5,.8+Math.random()*.6),c.spin=3+Math.random()*12,c.stay=s,c};function ni(e,t,r,i,a){s.visible=i>.002,s.position.set(e,0,t),s.quaternion.setFromAxisAngle(R,a),s.scale.set(r,i,r),n.uSize.value.set(r,i,r,.32),n.uDirt.value.set(.4,.2)}function ri(t,n,r,i){let a=Z(r,i-.2,i-.02)*(1-Z(r,i,i+.03)),o=se(r,i,i+.025,i+.07,i+.2);n.anim.overlay.nod=-.42*a+.62*o,n.anim.talk=Math.max(.55*a,o);let s=Math.max(+(o>.3),.25+.7*a);n.wink=r>i+.2?[.1,.1]:[s,s],t.once(`achoo`,r>i-.06,()=>e.sound(`sneeze`,1)),t.once(`blow`,r>=i,()=>{let[t,r]=[n.anim.mouthWorld,n.anim.headForward];for(let n=0;n<12*e.rich+5;n++)q(t.x+r.x*.004,t.y,t.z+r.z*.004,r.x*(.3+Math.random()*.7)+(Math.random()-.5)*.25,Math.random()*.12,r.z*(.3+Math.random()*.7)+(Math.random()-.5)*.25,.0045,.8,.5);G&&(G.held=!1,G.v.set(-r.x*.25,.85,-r.z*.25),G.stay=1.2),e.shake(.35)})}let ii=0;return{linger:2.4,play(t){F.back(),ur.height=dr;let{me:r,you:i,t:a,dir:d,view:f,level:p,tall:h}=t,T=p-1,_=t.land[1],x=t.out===`dodge`,w=t.out===`block`,g=(x?re([0,1]):re([0,1],[_,.03],[_+.06,.6],[_+.125,.05],[ot,1]))(t),E=rr(t),[v,le]=ar(t),[k,A]=[r.grow,i.grow],j=ir(t),et=ce(t,e,{tint:de,glow:.0044,dark:.7,ownOmen:!0,el:-.035});n.uGain.value=c.uGain.value=1;let{uFall:it,uBurst:at,uHole:st,uWay:lt,uShell:ut}=y.uniforms;if(y.points.visible=!0,it.value.x=g+3,it.value.y=nt[T]*Z(a,0,.45),at.value.w=-1,st.value.w=0,u.value=(.62+.14*T)*Z(a,.06,.62),m)m.visible=a>.06;else for(let n=0;n<3;n++)t.once(`rime${Math.floor(a*30)}-${n}`,a<.9,()=>e.stain(`frost`,t.r.range(-.3,.3),t.r.range(-.3,.3),.05,.75));if(t.once(`flurry`,!0,()=>e.sound(`snowball-flurry`,1)),dn(r,.62*Z(a,.2,.9)*(1-.4*Z(a,ot,t.seconds))*(1-Z(a,t.seconds-.12,t.seconds))),s.visible=!1,et<1){let n=r.anim.headWorld;y.light(e,n.x,.09,n.z,.34);let s=Z(a,.24,.36);r.pose=s>.5?b.coil:ne.stand,r.tempo=3,r.gaze.set(n.x+Math.sin(d)*.12,o(.2,.08,s),n.z+Math.cos(d)*.12),r.anim.nuzzle.x=-.2*(1-s),r.wink=a>.5?[.24,.24]:null;let c=se(a,.35,.39,.42,.48);r.legs(c,[.4,.3+.7*c,-1.6],[.4,.1,.6]),t.once(`scuff`,a>.39,()=>{e.kick(70,r.shown.x-Math.sin(d)*.035,r.shown.z-Math.cos(d)*.035,d+Math.PI,.6,.5,.6),e.sound(`step`,1)}),a>=.5&&h&&(i.x+=Math.sin(d)*.1,i.z+=Math.cos(d)*.1,F.hide(i)),i.gaze.set(i.shown.x,.3,i.shown.z),i.anim.nuzzle.x=-.28*Z(a,.12,.4),a<.5&&e.frame(`omen`,[r],{az:d+f*.95,el:.07,pad:h?.08:.3,up:h?-.06:0,ease:5,deep:.06});return}let N=cr(t,Math.min(a,_),E);t.once(`pin`,!0,()=>{r.aside(0,0,!0),i.aside(0,0,!0)}),r.pinned=i.pinned=!0;let P=_+.13;if(a<(x?P:_+.06)){let c=x&&a>_?(a-_)/.13:0,l=o(N.z,.345-E-.062,c),u=N.spin+3.4*c;if(s.visible=!0,s.position.set(0,N.size+.0016*Math.abs(Math.sin(u*1.7)),l),s.quaternion.setFromAxisAngle(dt,u),s.scale.setScalar(N.size),n.uSize.value.set(N.size,N.size,N.size,0),n.uDirt.value.set(1,N.size*.5),function(e,t,n,r){e.once(`husks`,!0,()=>{cn=sn.map(e=>{let t=on.take(0,-1,0,0,0,0,e.size);return t.held=!0,t})});let i=cr(e,t,n);for(let[a,s]of sn.entries()){let c=cn[a];if(!c?.held)continue;let l=o(D+.04,1.72,s.at);if(t<l){let r=cr(e,l,n);c.at.set(s.side*r.size*.9,.0014-.005*(1-Z(t,D-.1,D)),r.z),c.q.setFromAxisAngle(R,s.yaw);continue}let u=i.spin-cr(e,l,n).spin,d=Math.sqrt(1-s.side*s.side);z.set(s.side,-Math.cos(u)*d,Math.sin(-u)*d);let f=z.clone();c.at.copy(f).multiplyScalar(i.size*.985),c.at.y+=i.size,c.at.z+=i.z+r,c.q.setFromUnitVectors(R,f),c.q.multiply(tn.setFromAxisAngle(dt,s.lean)).multiply(nn.setFromAxisAngle(R,s.yaw))}}(t,Math.min(a,_),E,l-N.z),a<M||x?lr(r,s.position.y,l,u,a<M?N.size:0):ti(t,ei(f,N.z,k),E,N.z,0,!0),t.once(`rolling`,!0,()=>e.sound(`snowball-rolling`,1)),t.once(`track${Math.floor(l*90)}-${a<M?0:1}`,!0,()=>{e.stain(`wet`,0,l,N.size*.62,.85),e.dent(0,l,N.size*.5,.55,0,.9);for(let t of[1,-1])e.kick(9+6*T,t*N.size*.5,l,t*1.35,.42,.5,.7),q(t*N.size*.55,.006,l,t*.24,.05,.1,.007,.5,.45);Math.random()<.55&&J((Math.random()-.5)*N.size,N.size*(.4+Math.random()),l-N.size*.6,(Math.random()-.5)*.7,.35,.1,.35+Math.random()*.7,1.4)}),e.dim(.34),n.uGain.value=1.2,a<M){i.x=.014*f,i.z=A===1&&a<1.44?2:w?j:j-.16/A,i.yaw=w?Math.PI:.16*f,i.pose=w?ne.brace:b.ready,F.hide(i);let n=.122+N.size*2.1,r=.24*f,o=[Math.sin(r)*n,.02+N.size*.42,l+Math.cos(r)*n];y.light(e,0,.1,l+.05,.42),e.lamp(o[0]+.05*f,.13,o[2]-.02,de,.011*k),t.still?sr(`chase`,[Math.sin(r)*.2,.05,.16+E*1.2],[0,.05,-.05],h?.95:.7,{ease:30,deep:.16,focus:s.position}):sr(`chase`,o,[0,N.size*(h?1.32:1.2),l],h?1.08:.72,{ease:26,deep:.07,focus:{x:0,y:N.size,z:l+N.size*.6}});return}let d=O((a-M)/(_-M)),p=i.size;i.x=(w?.008:.014)*f,i.tempo=4,i.puff=.7,w?(i.z=j,i.yaw=Math.PI,i.pose=b.rear,i.gaze.set(0,N.size,l),i.hands(Z(a,_-.24,_-.1),[1.1,2.5,3]),i.pitch=.2*Z(a,_-.2,_)):(i.z=o(j-.16/A,j,d),i.yaw=.16*f,i.pose=b.ready,i.gaze.set(.05*f,.045,.345),i.anim.talk=.8,i.anim.overlay.nod=-.12),i.wink=a>_-.04?[1,1]:[0,0];let m=0,ee=(h?.1:.11)+.08*(A-1)+Math.max(0,E-.0955);x&&(m=Z(a,_-.16,_+.02),i.x+=f*ee*m,i.lift=.024*ie(a,_-.16,_+.06),i.roll=-f*(h?.1:.4)*se(a,_-.16,_-.05,_,_+.08),i.yaw+=f*(h?-.25:.9)*m,m>0&&(i.pose=b.leap),t.once(`hop`,m>.02,()=>e.sound(`step`,1))),t.once(`gasp`,!0,()=>e.sound(`gasp`,1)),t.once(`eek`,a>1.79,()=>e.sound(`squeal`,.7)),y.light(e,0,.1,.1,.46),e.lamp(-.1*f*A,.15*A,l+N.size+.07*A,de,.012*A*A);let te=[.05*f,(h?.03:.034)+.085*(A-1),.345-.02*(1-d)];w?sr(`brace`,h?[.24*f*A,.045*A,j-.2*A]:[.21*f*A,.045*A,j-.1*A],h?[0,.07*A,j-.045*A]:[0,.056*A,j-.03*A],h?1.05:.7,{ease:16,deep:.08,focus:{x:i.x,y:.05*p,z:j-.02}}):sr(`flee`,te,[(h?.14:.06)*f*m*(ee/(h?.1:.11)),o(.05,h?.088:.07,d)+(h?.036:.01)*(A-1),0],h?1.05:.68,{ease:h&&m>0?40:16,deep:.1,focus:{x:i.x,y:.04*p,z:o(i.z,l,.3)}}),t.once(`crash`,a>=_&&!x,()=>{e.sound(`thump`,1),e.shake(1.1);for(let t=0;t<18*e.rich;t++)q(i.x+(Math.random()-.5)*.07,.01+Math.random()*.05,i.z-.01,(Math.random()-.5)*1.1,.1+Math.random()*.3,.1,.009,1,.5)});return}if(!x){let n=Z(a,_+.03,2.65),s=ei(f,N.z,k),l=g-_;if(at.value.set(0,E,N.z,l),ut.value=E,B.set(s.x,s.y-E,s.z-N.z).normalize(),lt.value.copy(B),t.once(`burst`,!0,()=>{e.motes.sweep(),function(t,n,r,i){let a=Math.round(tt[t.level-1]*(e.low?.55:1));for(let e=0;e<a;e++){let o=e*2.39996,s=1-1.62*(e+.5)/a,c=Math.sqrt(Math.max(0,1-s*s));B.set(Math.sin(o)*c,s,Math.cos(o)*c);let l=B.dot(i);l>.3&&B.addScaledVector(i,-(l-.24)).normalize();let u=.55+t.r.next()**1.6*2.1,d=J(B.x*r*.86,Math.max(.004,r+B.y*r*.86),n+B.z*r*.86,B.x*u,B.y*u+.3,B.z*u,.45+t.r.next()**2*2.7,3);d.size>1.6&&d.shape.set(1.25,.6,1.1)}for(let e of cn){if(!e.held)continue;e.held=!1,B.copy(e.at).sub(z.set(0,r,n)).normalize();let a=B.dot(i);a>0&&(B.addScaledVector(i,-1.3*a).normalize(),e.at.copy(B).multiplyScalar(r),e.at.y+=r,e.at.z+=n),e.v.copy(B).multiplyScalar(.8+t.r.next()).setY(B.y+.7),e.stay=2+t.r.next()*2}}(t,N.z,E,B.clone()),e.sound(`snowball-whump`,1),e.sound(`boom`,.6),e.arena.excite=1,e.shake(.8);for(let t=0;t<26*e.rich+6;t++){let e=t*2.4,n=.6+Math.random()*1.2;q(Math.sin(e)*E*.5,E+(Math.random()-.4)*E,N.z-E*.3-Math.random()*.03,Math.sin(e)*n,Math.cos(e)*n*.7+.2,-.3,.021,.85,1)}}),a<ot){ti(t,s,E,N.z,n),F.hide(i),A===1&&(i.z=2),i.pose=b.rear;let a=r.anim.headWorld.y>0?r.anim.headWorld:en.set(.012*f,E+.028*k,N.z+.045*k);st.value.set(a.x,a.y-.004,a.z,.03*k*ee(.002,.03,l)*(S(r)?1.15:1)),y.light(e,0,.1,N.z+.03,.4),e.dim(.42),c.uGain.value=1.6,e.lamp(o(a.x,s.x,.55)+.055*f*k,a.y+.075*k,o(a.z,s.z,.5),de,.0098*k*k),sr(`flee`,[s.x,s.y,s.z-.012*n],[a.x+.012*f*k,a.y+(h?.004:-.016)*k,N.z+.02*k],(h?1.07:.68)*(S(r)?1.08:o(.6,1,r.size/k)),{ease:20,deep:.05,focus:a,roll:-.05*f});return}}let I=x?P:ot;t.once(`settled`,!0,()=>{ii=Math.random();for(let[n,a]of[[r,t.i],[i,t.j]])n.place(...t.to[a],e.arena.ground),n.grow=n===r?k:A;for(let e of[...l.bits,...on.bits])e.on=!1;e.motes.sweep(),G=null});let[L,V,an]=x?[r,i,t.j]:[i,r,t.i];oe(t,`me`,1),oe(t,`you`,1);let[H,U]=or(t),[W,K]=ue(V.grow,t.to[an],H,U);V.x=W,V.z=K;let er=Math.atan2(W-H,K-U),tr=e=>{let t=H*Math.sin(e)+U*Math.cos(e);return-t+Math.sqrt(Math.max(0,t*t+(te-.03)**2-H*H-U*U))},nr=Math.max(0,1-(S(V)?.075:.05)*V.size/Math.hypot(W-H,K-U)),ai=e=>{let[t,n,r,i]=[(W-H)*nr,(K-U)*nr,Math.sin(e),Math.cos(e)];return x&&!h?Math.max(0,E*1.1/.36-Math.abs(t*i-n*r)/(.36-t*r-n*i)):0},oi=e=>Math.min(tr(e),.14)-1.5*ai(e),Y=(h?x?[.26,-.26,.6,-.6,1,-1,1.5,-1.5]:[.27,-.27,.42,-.42]:[.5,-.5,.85,-.85,1.2,-1.2,1.6,-1.6]).map(e=>er+Math.PI+f*e).reduce((e,t)=>oi(t)>oi(e)+.01?t:e),X=L.size,si=x?E*1.9:le;y.light(e,H,.1,U,.4),e.dim(.3*(1-Z(a,I+.2,t.seconds)));let C={x:H+Math.sin(Y)*.012,y:si+.018*X,z:U+Math.cos(Y)*.012},ci=.5-.5*Math.cos(Y+1.13);n.uGain.value=c.uGain.value=1+.5*ci;let Q=I+(x?.24:0),li=ae(a,Q+.06,Q+.24);L.pose=b.rear,L.tempo=6,L.yaw=Y+.3*f,L.x=H-Math.sin(L.yaw)*.026*X,L.z=U-Math.cos(L.yaw)*.026*X,L.lift=Math.max(-.08*L.grow,si+(w?.024:x?.01+E*.12+(S(L)?.006:0):.012)*X-(L.anim.headWorld.y-L.shown.lift))-.05*X*(1-li),L.buried=!0,L.gaze.set(H+Math.sin(Y)*.3,.05,U+Math.cos(Y)*.3),L.anim.signal.shiver=.6,L===i&&dn(i,.9*(1-Z(a,t.seconds-.12,t.seconds))),li>.02&&function(e,t){G||(G=l.take(0,-1,0,0,0,0,t),G.held=!0,G.shape.set(1.25,.72,1.15)),G.held&&(e.crownWorld(G.at),G.at.y+=.0012*e.size,G.q.setFromUnitVectors(R,z.copy(e.anim.headForward).multiplyScalar(.25).add(R).normalize()))}(L,2.3*X),t.once(`peek`,a>Q+.08,()=>{e.sound(`snowball-peek`,1);for(let e=0;e<9;e++)J(H,si,U,(t.r.next()-.5)*.9,.4+t.r.next()*.5,(t.r.next()-.5)*.9,.4+t.r.next()*.8,1.2)}),V.pose=x?b.ready:ne.proud,V.tempo=4,V.lift=(e.low?-.003:-.011)*V.size,V.buried=!0,V.ends(rn,0),t.once(`stand`,!e.low,()=>{un=Array.from({length:14},(e,n)=>{let r=J(0,-1,0,0,0,0,(1+.8*t.r.next())*V.size,0);return r.shape.set(1.25,.66,1.15),r.q.setFromAxisAngle(R,t.r.next()*ct),r.held=!0,{b:r,an:Y+(n-6.5)*(4.6/14),far:(.033+.006*t.r.next())*V.size}}),ln.push(...un.map(e=>e.b))});for(let{b:e,an:t,far:n}of un)e.held&&e.at.set(rn[1].x+Math.sin(t)*n,.001,rn[1].z+Math.cos(t)*n);x?V.gaze.copy(L.anim.headWorld):(V.gaze.copy(e.camera.position),V.wink=[.3,.3]);let ui=[[C.x,C.y+.004*X,C.z,.032*X],...x?[[H,h?E:E*1.35,U,h?E:E*.65]]:h?[]:[[H,.02,U,v/A]]],di=(S(V)?.108:.092)*V.size,ea=h?x?[]:[[W,di*.8,K,.03*V.size]]:x?[[W,.032*V.size,K,(S(V)?.065:.045)*V.size]]:[[W,di,K,.02*V.size],[W,.02,K,.03*V.size]];e.lamp(H+Math.sin(Y+.6*f)*.13,C.y+.07,U+Math.cos(Y+.6*f)*.13,de,o(.006,.02,ci)),e.frame(`end`,[...ui,...ea],{az:Y,el:x?.06:.12,pad:h?.04:.1,ease:6,deep:.3,focus:C});let $=x?t.seconds-.2:I+.37;if(x){let r=.09*(1-O((a-I)/.26))**2,[i,o]=[Math.sin(Y+1.2*f),Math.cos(Y+1.2*f)];s.visible=!0,s.position.set(H-i*r,E*.95,U-o*r),s.quaternion.setFromAxisAngle(B.set(o,0,-i),-r/E),s.scale.setScalar(E),n.uSize.value.set(E,E,E,0),n.uDirt.value.set(1,E*.5),L.x-=i*r,L.z-=o*r,t.once(`skid`,!0,()=>e.sound(`slide`,.7));let c=.9*Math.sin((a-Q)*13)*se(a,Q+.16,Q+.24,$-.24,$-.16);L.gaze.set(H+Math.sin(Y+c)*.3,C.y,U+Math.cos(Y+c)*.3),V.anim.nuzzle.z=.3*Z(a,Q+.15,Q+.3),ri(t,L,a,$);return}if(ni(H,U,v,le,ii*ct),t.once(`tumble`,!0,()=>{let n=e.low?16:32+6*T,r=Array.from({length:n},(e,r)=>{let i=.42+.72*Math.sqrt((r+.5)/n),[a,o]=[r*2.4+ii*9,v*i*1.05],s=J(H+Math.sin(a)*o,Math.max(.002,si*Math.sqrt(Math.max(0,1-i*i))*.92),U+Math.cos(a)*o,0,0,0,.8+1.5*t.r.next(),0);return s.held=!0,s});ln.push(...r);for(let n=0;n<26*(e.low?.6:1);n++){let e=n*2.4,r=rt[T]*(.5+1.1*t.r.next());J(H+Math.sin(e)*r,.05+t.r.next()*.12,U+Math.cos(e)*r,Math.sin(e)*.2,-.2,Math.cos(e)*.2,.4+t.r.next()**2*1.6,1.5+t.r.next())}for(let e=0;e<7;e++)on.take(H+(t.r.next()-.5)*.2,.06+t.r.next()*.1,U+(t.r.next()-.5)*.2,0,-.1,0,.9).stay=1.6+t.r.next();for(let t=0;t<12*e.rich;t++)q(H+Math.sin(t*2.4)*rt[T],.012,U+Math.cos(t*2.4)*rt[T],Math.sin(t*2.4)*.2,.02,Math.cos(t*2.4)*.2,.012,.45,.6);e.sound(`plop`,.8)}),!w)return ri(t,L,a,$);let ta=se(a,$-.12,$-.06,$+.08,$+.16);L.anim.nuzzle.y=.55*Math.sin(a*46)*ta,L.wink=ta>.2?[1,1]:[.45,.45],t.once(`shake`,ta>.3,()=>{if(G){let e=(W-H)*Math.cos(Y)>(K-U)*Math.sin(Y)?-.5:.5;G.held=!1,G.v.set(Math.cos(Y)*e,.6,-Math.sin(Y)*e),G.stay=1.2}for(let n=0;n<14*e.rich;n++){let e=n%2?1:-1;q(C.x+e*Math.cos(Y)*.02,C.y+.012,C.z-e*Math.sin(Y)*.02,e*Math.cos(Y)*(.3+.5*t.r.next()),.15+t.r.next()*.2,-e*Math.sin(Y)*(.3+.5*t.r.next()),.003,.7,.35)}e.sound(`squeak`,.7)})},after(t,r,i){F.back(),ur.height=dr;let[a,o]=or(t),[c,l]=ar(t),d=t.out===`dodge`;t.once(`crumble`,!0,()=>{for(let e of K)p(e.actor.model);K.clear();for(let e of ln)e.held&&(e.held=!1,e.v.set((e.at.x-a)*5,.1+.3*Math.random(),(e.at.z-o)*5).clampLength(0,.6),e.stay=.5+Math.random());e.sound(`plop`,.7);for(let e=0;e<22;e++){let n=e*2.4,r=(d?rr(t):c)*(.2+.6*Math.random());J(a+Math.sin(n)*r,.02+Math.random()*.05,o+Math.cos(n)*r,Math.sin(n)*.4,.25,Math.cos(n)*.4,.5+Math.random()*1.2,.8+Math.random()*.8)}for(let t=0;t<10*e.rich;t++)q(a,.03,o,(Math.random()-.5)*.6,.1,(Math.random()-.5)*.6,.014,.5,.6)});let f=Z(r,0,.55);if(d){let e=rr(t);s.visible=f<.97,s.position.y=e*.95*(1-f),s.scale.set(e*(1+.3*f),e*(1-f),e*(1+.3*f)),n.uSize.value.set(e,e,e,.4*f)}else ni(a,o,c*(1+.25*f),l*(1-f),ii*ct);let{uFall:m,uBurst:h}=y.uniforms;return m.value.x+=t.dt,m.value.y=nt[t.level-1]*O((i-.4)/1.4),h.value.w=-1,y.light(e,a,.1,o,.44),u.value=(.62+.14*(t.level-1))*O(i/2),t.once(`dry${Math.floor(r*6)}`,!0,()=>{e.fade(`wet`,.82),e.fade(`frost`,.88)}),!0},rest(){F.back(),ur.height=dr,s.visible=y.points.visible=!1,m&&(m.visible=!1),u.value=0,n.uGain.value=c.uGain.value=1,y.uniforms.uBurst.value.w=-1,y.uniforms.uFall.value.y=0;for(let e of K)p(e.actor.model);K.clear(),cn=[],ln=[],un=[],G=null}}}export{n as default};
